@@ -1,0 +1,157 @@
+/*
+ * Whiteboard chrome styles.
+ *
+ * PrimeVue (and its `p-*` classes / `--p-*` variables) is gone: the dark mode
+ * hook is now the `dark` class Nuxt UI / `useUiLayout` put on <html>, and the
+ * dense control tweaks target Nuxt UI's `USelect` trigger instead of
+ * `.p-select`.
+ */
+
+
+  body {
+    font-family:
+      'Inter',
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    background: var(--app-bg);
+    color: var(--app-text);
+    /*overflow: hidden;*/
+    /*!* Stop iOS from bouncing the page while drawing. *!*/
+    /*overscroll-behavior: none;*/
+    /*-webkit-tap-highlight-color: transparent;*/
+    /*-webkit-text-size-adjust: 100%;*/
+  }
+
+  :root {
+    /*--app-bg: #f1f5f9;*/
+    --app-surface: #ffffff;
+    --app-surface-2: #f8fafc;
+    --app-border: #e2e8f0;
+    --app-text: #0f172a;
+    --app-text-muted: #64748b;
+    --app-accent: #2563eb;
+    --app-canvas: #ffffff;
+    --app-grid: #e2e8f0;
+    --app-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px -8px rgb(15 23 42 / 14%);
+    --app-radius: 12px;
+    --text-sm:12px;
+
+
+    color-scheme: light;
+  }
+
+  :root.dark {
+    /*--app-bg: #0b0f19;*/
+    --app-surface: #151b28;
+    --app-surface-2: #1b2231;
+    --app-border: #29323f;
+    --app-text: #e8edf5;
+    --app-text-muted: #94a3b8;
+    --app-accent: #60a5fa;
+    --app-canvas: #111827;
+    --app-grid: #3f3f46;
+    --app-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -8px rgb(0 0 0 / 60%);
+    color: #b5b3b3;
+    color-scheme: dark;
+  }
+:root.dark.darkness {
+  /*--app-bg: #0b0f19;*/
+  --app-surface: #151b28;
+  --app-surface-2: #1b2231;
+  --app-border: #29323f;
+  --app-text: #e8edf5;
+  --app-text-muted: #94a3b8;
+  --app-accent: #60a5fa;
+  --app-canvas: #111827;
+  --app-grid: #27272a;
+  --app-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -8px rgb(0 0 0 / 60%);
+  color-scheme: dark;
+}
+  /* Colour transitions make the theme switch feel deliberate rather than jarring. */
+/*  body,
+  .surface-panel {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }*/
+
+
+
+  /* Shared chrome shell used by the toolbar, style bar and panels. */
+  .surface-panel {
+    background: color-mix(in srgb, var(--app-surface) 75%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+  }
+
+  /*.app-scroll-x {*/
+  /*  overflow-x: auto;*/
+  /*  scrollbar-width: none;*/
+  /*}*/
+
+  /*.app-scroll-x::-webkit-scrollbar {*/
+  /*  display: none;*/
+  /*}*/
+
+  /* Keyboard focus must stay visible even though we restyle buttons heavily. */
+  button:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  /* Compact the Nuxt UI controls that sit in the dense toolbars.
+     `USelect` renders its trigger as a <button data-slot="base">, so the
+     `style-control` class lands directly on it. */
+  button.style-control {
+    background: var(--app-surface-2);
+    border-color: var(--app-border);
+    align-items: center;
+    padding: 2px 3px !important;
+    padding-bottom: 0 !important;
+    min-height: 0;
+    border-radius: 8px;
+  }
+
+  button.style-control [data-slot='value'],
+  button.style-control [data-slot='placeholder'] {
+    padding: 0 !important;
+  }
+/*.canvas-host {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  !* background: var(--app-canvas); *!
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+}*/
+.canvas-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--app-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity:1;
+  pointer-events: none;
+  /*background-position: 0 0;*/
+  /*background-size: 857.824px 1213.41px;*/
+  /*background-repeat: no-repeat;*/
+  /*background-image: url("/1.png")!important;*/
+}
+

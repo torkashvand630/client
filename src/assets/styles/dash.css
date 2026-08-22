@@ -1,0 +1,63 @@
+.dashBox {
+    background-color: var(--ui-color-neutral-100);
+    max-width: 100%;
+}
+
+.dark .dashBox {
+    background-color: var(--ui-color-neutral-900);
+}
+.dark.darkness .dashBox {
+    background-color: var(--ui-color-neutral-900);
+}
+
+.dashSideBar{
+    width: 300px;
+    height: 100%;
+    transition: width 0.3s;
+    border-inline-end: 1px solid var(--ui-color-neutral-300);
+}
+.dark .dashSideBar {
+    border-inline-end: 1px solid var(--ui-color-neutral-950)!important;
+}
+.dashSideBarW0{
+    width: 55px!important;
+
+
+    /*transition: width 3s, height 0.3s, background-color 2s, rotate 2s;*/
+}
+
+@media (max-width: 1000px) {
+    .dashSideBar {
+        display: none;
+    }
+
+    .DrawerBtn {
+        display: block;
+    }
+    .toggleSideBar{
+        display: none!important;
+    }
+}
+
+@media (min-width: 1000px) {
+    .dashSideBar {
+        display: block;
+    }
+
+    .DrawerBtn {
+        display: none !important;
+    }
+    .toggleSideBar{
+        display: block;
+    }
+}
+
+.tablePageHeder {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+
+

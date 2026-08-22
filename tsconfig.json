@@ -1,0 +1,57 @@
+{
+    "compilerOptions": {
+        "importsNotUsedAsValues": "remove",
+        "target": "es2022",
+        "useDefineForClassFields": false,
+        "lib": ["DOM", "DOM.Iterable", "es2022"],
+        "skipLibCheck": true,
+        "esModuleInterop": false,
+        "allowSyntheticDefaultImports": true,
+        "strict": true,
+        "forceConsistentCasingInFileNames": true,
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "noEmit": true,
+        "composite": false,
+        "noImplicitAny": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "noCheck": false,
+        "jsx": "preserve",
+
+
+
+        "isolatedModules": true,
+
+        "allowJs": true,
+        /* Linting */
+
+
+        "allowUnreachableCode": true,
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "baseUrl": "./",
+        "paths": {
+            "src/*": ["src/*"],
+            "@/*": ["./src/*"],
+            "@blocksuite/*": ["zzzzz/blocksuite/*"],
+//            "@blocksuite/integration-test": ["zzzzz/blocksuite/integration-test/"],
+//            "components/*": ["src/components/*"],
+//            "layouts/*": ["src/layouts/*"],
+//            "pages/*": ["src/pages/*"],
+//
+//            "boot/*": ["src/boot/*"],
+//            "stores/*": ["src/stores/*"],
+           "zzzzz/*": ["zzzzz/*"],
+//            "@persianmeet": ["./src"],
+//            "@blocksuite/affine2-block-attachment": ["./zzzzz/blocksuite/affine/block-attachment/src/*"],
+//            "@blocksuite/affine-block-attachment/effects": ["./zzzzz/blocksuite/affine/block-attachment/src/effects.js"]
+        },
+        "types": [
+            "vite-plugin-pwa/client"
+        ]
+    },
+    "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
+    "references": [{ "path": "./tsconfig.node.json" }]
+}
