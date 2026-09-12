@@ -1,23 +1,23 @@
 <template>
 <div v-if="us.perm.player" style="gap: 12px; display: flex;flex-direction: column">
-  <div>
-    <label  >{{ t('PlaybackURL') }}</label>
-    <UInput type="text" v-model="playerStore.tmpUrl" size="sm" />
+  <div style="max-width: 95%;width: 400px">
+    <div  >{{ t('PlaybackURL') }}</div>
+    <UInput type="url"  v-model="playerStore.tmpUrl" as="any"  style="width: 300px;max-width: 95%"  />
   </div>
 
   <div v-if="playerStore.model.following" style="display: flex">
     <p  >{{ t('playerAdmin') + playerStore.model.adminName }}</p>
   </div>
   <div >
-    <UCheckbox v-model="playerStore.tmpFollowing" id="ingredient1" name="pizza" value="Cheese" />
-    <label for="ingredient1" style="padding-inline-start: 10px"> {{ t('playerSelectMeAsAdmin') }} </label>
+    <UCheckbox v-model="playerStore.tmpFollowing" id="ingredient1" :label="t('playerSelectMeAsAdmin')"   />
+<!--    <label for="ingredient1" style="padding-inline-start: 10px"> {{ t('playerSelectMeAsAdmin') }} </label>-->
   </div>
 
   <div v-if="playerStore.errMessage != ''"
        style="padding: 7px; border-radius: 4px">
     {{ playerStore.errMessage }}
   </div>
-  <UButton @click="submit" :label="t('send')" color="neutral" />
+  <UButton @click="submit" variant="soft" color="neutral" :label="t('send')" class="items-center"  style="margin-top: 15px ; max-width: 70px!important;" />
 </div>
 
 </template>

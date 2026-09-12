@@ -3,10 +3,12 @@ import type { PeerPresence, SyncMessage } from '@/room/simpleWb/types'
 import { peerIdentity } from '@/room/simpleWb/core/ids'
 import type { Whiteboard } from '@/room/simpleWb/core/whiteboard'
 import type { TransportState } from '@/room/simpleWb/core/transport'
+import {useUsersStore} from "@/room/users/usersStore.ts";
 
 const HEARTBEAT_MS = 2000
 const STALE_MS = 6000
 
+export let wbPeers = reactive(new Map<string, PeerPresence>())
 /**
  * Tracks which other tabs are live and where their pointers are.
  *
@@ -17,10 +19,11 @@ const STALE_MS = 6000
  * This is called once the board exists (i.e. from a `ready` callback, outside
  * setup scope), so it cannot register lifecycle hooks itself — the caller owns
  * teardown through the returned `stop()`.
+ *
  */
 export function usePresence(board: Whiteboard) {
   const peers = reactive(new Map<string, PeerPresence>())
-  const self = peerIdentity(board.peerId)
+  const self = {name: useUsersStore().me.name , color:'#22c55e'} //peerIdentity(board.peerId)
   const supported = ref(board.channel.supported)
   /**
    * Live transport state, so the header can show whether edits are actually
@@ -35,7 +38,10 @@ export function usePresence(board: Whiteboard) {
   function touch(id: string): PeerPresence {
     let peer = peers.get(id)
     if (!peer) {
-      const identity = peerIdentity(id)
+      let name = "noName"
+      const user= useUsersStore().users.get(id)
+     if(user) name = user.name
+      const identity = {name: name , color:'#22c55e'}// peerIdentity(id)
       peer = {
         id,
         name: identity.name,
@@ -47,19 +53,43 @@ export function usePresence(board: Whiteboard) {
         visible: false,
         selection: []
       }
+
       peers.set(id, peer)
+     // wbPeers=peers
+
     }
     peer.lastSeen = Date.now()
+   // console.error(peers)
     return peer
   }
 
+  // const clearPeers = () => {
+  //   console.warn(`clearPeers()` , wbPeers)
+  //   wbPeers.forEach((peer) => {
+  //     console.warn(peer)
+  //     board.dropPeerInk(peer.id)
+  //     board.dropPeerInk(peer.name)
+  //   })
+  //   wbPeers.clear()
+  //   //peers.clear()
+  // }
+
   const stopListening = board.on('peer', (msg: SyncMessage) => {
+    //peers.clear()
     if (msg.type === 'bye') {
       peers.delete(msg.peer)
       board.dropPeerInk(msg.peer)
       return
     }
+
+
     const peer = touch(msg.peer)
+    // peers.forEach((p) => {
+    //   if(p.id != peer.id) {
+    //     peers.delete(p.id)
+    //     board.dropPeerInk(p.id)
+    //   }
+    // })
     if (msg.type === 'cursor') {
       peer.x = msg.x
       peer.y = msg.y
@@ -87,5 +117,5 @@ export function usePresence(board: Whiteboard) {
     stopState()
   }
 
-  return { peers, self, supported, connection, stop }
+  return { peers, self, supported, connection, stop  }
 }

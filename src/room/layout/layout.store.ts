@@ -4,6 +4,7 @@ import type {PlacedPod, PodInstance, PodType, PodZone, SplitpanesPaneSize} from 
 import {ref, computed} from 'vue';
 import {useLayoutStore} from "@/room/layout/layoutStore.ts";
 import layout from "@/room/layout/layout.ts";
+import {useRtcStore} from "@/room/webrtc/rtcStore.ts";
 
 let sequence = 0;
 const nextId = (type: PodType): string => `${type}-${++sequence}`;
@@ -240,6 +241,7 @@ export const useLayoutMStore = defineStore('layoutm', () => {
         if (pod.type == 'chat') {
             // closePod(pod.id )
         }
+
         mobilePod.value = pod
         drawer.value = true
     };
@@ -270,9 +272,21 @@ export const useLayoutMStore = defineStore('layoutm', () => {
     };
 
     const setMainPod = (pod: PodInstance) => {
+        const m = mainPod.value
+        console.log('mainPod', m)
+        console.log(pod)
+
         closePod(pod.type)
         mainPod.value = pod
-        normalizeStageSizes()
+        if(m.type=='video' && pod.type !== 'video'){
+            console.error('add video pod to stage')
+            addPod('video' , 'stage');
+        }
+        if(m.type=='screen' && pod.type !== 'screen'){
+            if(useRtcStore().screenVideoTrack)
+            addPod('screen' , 'stage');
+        }
+        //normalizeStageSizes()
     }
 
     const addPod = (type: PodType, zone: PodZone = 'stage'): PodInstance | null => {

@@ -12,7 +12,7 @@
           <div class="actionPanel">
             <!--          <raise-hand />-->
             <config-btn />
-            <layout-btn show-reverse-layout="false" />
+<!--            <layout-btn show-reverse-layout="false" />-->
             <user-raction />
             <select-lang />
             <full-screen-btn />
@@ -105,6 +105,7 @@ const onExitClick = function () {
   justify-content: center;
   align-content: center;
   align-items: center;
+  gap: 3px;
 }
 .actionPanelInfo{
   color: var(--ui-text-muted);

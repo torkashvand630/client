@@ -15,7 +15,9 @@ import quiz from "src/room/quiz/quiz.vue"
 import diagramCom from "../diagram/diagramCom.vue";
 import playerComponent from "../player/playerComponent.vue";
 import screenShare from "src/room/panelManager/screenShare.vue"
-
+import officePod from "src/room/file/office/officePod.vue"
+import playerPod from "src/room/player/playerPod.vue"
+import noteCom from "../note/noteCom.vue";
 
 const props = defineProps<{
   pod: PodInstance;
@@ -30,16 +32,19 @@ const podComponents: Record<PodType, Component> = {
   video: webrtcWraper,
   files: file,
   links: EmptyPodPanel,
-  notes: EmptyPodPanel,
+  notes: noteCom,
   poll: quiz,
   qa: EmptyPodPanel,
   chat: chat,
   attendees: users,
-  officeLibre: officeFile,
+  officeFile: officeFile,
   diagram: diagramCom,
-  officeOnly: EmptyPodPanel,
+  office: officePod,
   screen: screenShare,
-  player: playerComponent,
+  player: playerPod,
+  playerFile: playerComponent,
+  desktopStream: EmptyPodPanel,
+
 }
 
 </script>

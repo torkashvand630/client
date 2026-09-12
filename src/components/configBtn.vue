@@ -73,8 +73,8 @@ onMounted(() => {
       :aria-label="isDarkMode ? 'light mode' : 'dark mode'"
       @click="toggleDarkMode"
   >
-    <icon-moon v-if="isDarkMode"/>
-    <UIcon v-else :name="isDarkMode ? icons.moon : icons.sun" class="size-[18px]" />
+<!--    <icon-moon v-if="isDarkMode"/>-->
+    <UIcon   :name="isDarkMode ? 'lucide:moon' : icons.sun" class="size-5" />
 
   </UButton>
 </template>

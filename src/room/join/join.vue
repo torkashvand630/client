@@ -1,5 +1,5 @@
 <script setup>
-import {ref} from 'vue';
+import {computed, ref} from 'vue';
 import SelectLang from "src/ui/selectLang.vue";
 import ConfigBtn from "src/components/configBtn.vue";
 import {useJoinStore} from 'src/room/join/joinStore';
@@ -12,10 +12,10 @@ const joinStore = useJoinStore();
 const form = ref(null);
 const showPassword = ref(false);
 
-const roleItems = [
+const roleItems = computed(() => { return [
   {label: t('join_as_participant'), value: 0},
-  {label: t('join_as_admin'), value: 1},
-];
+  {label: t('join_as_admin'), value: 1}
+]});
 
 const submit = async () => {
   console.log('submit');
@@ -56,13 +56,16 @@ function joinByNewUser() {
           </div>
           <div>
             <form @submit.prevent="submit"  >
-            <div v-if="joinStore.showFormInput && joinStore.showJoinBtn" class="flex flex-col gap-6" >
+            <div v-if="joinStore.showFormInput && joinStore.showJoinBtn" class="flex flex-col gap-6 " >
 
               <URadioGroup
                   v-model="joinStore.param.role"
                   orientation="horizontal"
                   :items="roleItems"
-                  class="flex flex-wrap gap-4"
+                  class="flex flex-wrap gap-8"
+                  size="md"
+                  variant="table"
+                  style="justify-content: center"
               />
 
               <div >
@@ -98,7 +101,7 @@ function joinByNewUser() {
               <UButton :disabled="joinStore.disableJoinBtn" :loading="joinStore.submitting" size="sm" type="submit" :label="joinStore.latestJoinInfoEnable ? t('join_room') +' : ' + joinStore.latestJoinInfo.UserName : t('join_room') " class="w-full" />
             </div>
             <div v-if="joinStore.latestJoinInfoEnable && joinStore.showJoinBtn " style="margin-top: 15px">
-              <UButton :disabled="joinStore.disableJoinBtn" size="sm" @click="joinByNewUser" :label="t('join_as_new_user')" class="w-full"></UButton>
+              <UButton :disabled="joinStore.disableJoinBtn" size="sm" @click="joinByNewUser" :label="t('join_as_new_user')" class="w-full" ></UButton>
             </div>
             </form>
 
@@ -117,6 +120,9 @@ function joinByNewUser() {
 <style scoped>
 .joinPanel{
   background-color: var(--ui-color-neutral-200);
+}
+.joinPanel button{
+  justify-content: center;
 }
 .dark .joinPanel{
   background-color: var(--ui-color-neutral-800);

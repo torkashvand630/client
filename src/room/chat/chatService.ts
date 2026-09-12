@@ -15,6 +15,9 @@ import {useToast} from "vue-toastification";
 //import {useJoinStore} from "src/room/join/joinStore.ts";
 import { create, fromBinary, toBinary, toJson } from "@bufbuild/protobuf";
 import signalHelper from "src/room/plugins/signalHelper.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
+import layout from "@/room/layout/layout.ts";
+import {getPod} from "@/room/layout/podRegistry.ts";
 
 // @ts-ignore
 const chatService: {
@@ -250,6 +253,7 @@ const chatService: {
         c.IsReply = true;
         c.ReplyText = store.current.Text.substring(0, 30);
         c.ReplyId = clone.ID;
+        c.ReplyUser = clone.UserName;
         c.IsPrivate = store.isPrivate;
         c.ToUserId = store.toUserId;
         c.Chanel = clone.Chanel;
@@ -458,21 +462,32 @@ const chatService: {
         signalHelper.sendMessage("chatMessage" , cm)
     },
     openChatPanel() {
-        const layoutStore = useLayoutStore();
+        const ls = useLayoutMStore();
         useChatStore().unReadMessage = 0;
-        const panelStore = usePanelStore();
-
-        const settingStore = useSettingsStore();
-        if (layoutStore.id < 4) {
-            layoutStore.chatShow = true;
-            return;
+        let zone = ls.zoneOf('chat')
+        if(zone==null){
+            let id = layout.bestLayoutID()
+            if(id<4) {
+                ls.addPod('chat', 'side');
+            }
+            else {
+                const pod = getPod('chat')
+                ls.addMobilePod(pod)
+            }
         }
-        if (panelStore.activePanel == PanelType.Conference && layoutStore.chatForceMobileShow) return;
-        layoutStore.drawer = true;
-        layoutStore.sidebarUsersShow = false;
+        //const panelStore = usePanelStore();
 
-        layoutStore.sideBarShow = 1;
-        layoutStore.sidebarChatShow = true;
+        // const settingStore = useSettingsStore();
+        // if (layoutStore.id < 4) {
+        //     layoutStore.chatShow = true;
+        //     return;
+        // }
+        // if (panelStore.activePanel == PanelType.Conference && layoutStore.chatForceMobileShow) return;
+        // layoutStore.drawer = true;
+        // layoutStore.sidebarUsersShow = false;
+        //
+        // layoutStore.sideBarShow = 1;
+        // layoutStore.sidebarChatShow = true;
 
     },
 

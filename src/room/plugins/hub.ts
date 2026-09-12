@@ -136,6 +136,11 @@ const hub: {
         activity.set()
         panelManager.parseMessage(m.message.value);
         break;
+      case 'StageController':
+        activity.set()
+        console.log(m.message.value);
+        panelManager.parseStageMessage(m.message.value);
+        break;
       case 'raiseHand':
         activity.set()
         raiseHand.receive(m.message.value);

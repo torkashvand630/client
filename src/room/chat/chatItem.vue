@@ -16,17 +16,20 @@
         <div>
           <span class="chatItemFirstPart">
 
-        <UButton v-if="us.perm.chat" size="sm" variant="ghost" :icon="piIcon('ellipsis-h')" aria-haspopup="true"
+        <UButton v-if="us.perm.chat" size="sm" variant="ghost" color="warning"  aria-haspopup="true"
                  @click="selectItem( props.item?.ID , $event)" aria-controls="overlay_menu"
-                 class="chatItemDropDownIcon"/>
+                 class=" !p-1">
+           <UIcon name="solar:menu-dots-bold" class=" !mt-1 !mx-1 size-4"/>
+        </UButton>
 
             <span @click="userManager.userClick(props.item.UserId || '')"
                   class="chatUserName">{{ props.item.UserName }}
             </span>
             <time v-if="chatStore.timestampsVisible" class="text-[11px] text-dimmed chatTime">{{ formatTime2(props.item.InsertTime) }}</time>
           </span>
-          <div v-if="props.item.IsReply" class="mt-1 flex w-full items-center gap-1 truncate rounded border-l-2 border-primary/50 bg-elevated/60 px-1.5 mb-1 py-0.5 text-left text-[11px] text-muted hover:bg-elevated">
+          <div v-if="props.item.IsReply" class="mt-1 ms-1.5 flex w-full items-center gap-1 truncate rounded border-l-2 border-primary/50 bg-elevated/60 px-1.5 mb-1 py-0.5 text-left text-[11px] text-muted hover:bg-elevated">
             <UIcon name="i-lucide-reply" class="size-3 shrink-0" />
+            <span> {{ props.item.ReplyUser }} : </span>
             <span>
                {{ props.item.ReplyText }}
             </span>

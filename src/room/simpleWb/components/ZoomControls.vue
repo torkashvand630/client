@@ -39,21 +39,34 @@ const percent = computed(() => `${Math.round(props.zoom * 100)}%`)
       @click="emit('zoomIn')"
     />
     <span class="zoom-divider" aria-hidden="true" />
-    <ToolButton :icon="FitScreenIcon" label="Zoom to fit" @click="emit('fit')" />
+    <ToolButton icon="solar:minimize-square-outline" label="Zoom to fit" @click="emit('fit')" />
   </div>
 </template>
 
 <style scoped>
-.zoom-controls {
+/*.zoom-controls {
   display: flex;
   align-items: center;
   gap: 0.125rem;
   padding: 0.3rem;
-  /* Never squashed: the style bar yields space instead. */
+  !* Never squashed: the style bar yields space instead. *!
   flex: 0 0 auto;
   margin-left: auto;
+}*/
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  /* padding: 0.3rem; */
+  background-color: #00000000;
+  flex: 0 0 auto;
+  /* background: none; */
+  margin-left: auto;
+  border: none;
+  box-shadow: none;
+  opacity: 1;
+  backdrop-filter: none;
 }
-
 .zoom-readout {
   min-width: 52px;
   height: 32px;

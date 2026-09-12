@@ -1,12 +1,12 @@
 <template>
   <div class="box">
     <div class="boxHeader">
-      <span>player</span>
+      {{t('playerFile')}}
       <pod-menu :pod="pod" :zone="zone"/>
     </div>
     <div class="boxBody !p-1" style="align-items: center">
       <div style="max-width: 100%;width: 500px;margin-top: 10px;height: 35px">
-        <UTabs v-model="tabValue" :items="options" :content="false" class="w-full" />
+        <UTabs v-model="tabValue" :items="options" :content="false" color="secondary" class="w-full" />
         <div style="padding-top: 20px; ">
           <local-player v-if="tabValue=='local' "/>
           <web-player v-if="tabValue=='web'"/>

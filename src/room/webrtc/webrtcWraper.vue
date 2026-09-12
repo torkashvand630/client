@@ -6,6 +6,7 @@ import {onMounted, ref} from "vue";
 import IconArrow from "@/assets/icon/iconArrow.vue";
 import {useUsersStore} from "@/room/users/usersStore.ts";
 import PodMenu from "@/room/components/podMenu.vue";
+import {useLocalStore} from "@/stores/localStore.ts";
 
 const layout = useLayoutMStore();
 const props = defineProps<{
@@ -16,6 +17,7 @@ console.warn(props);
 const ls = useLayoutStore();
 const myRef = ref<HTMLDivElement>();
 const us= useUsersStore()
+const t = useLocalStore().get;
 
 onMounted(() => {
   console.log("pane_1_1");
@@ -27,8 +29,7 @@ onMounted(() => {
 
   <div ref="myRef" class="box" style="flex: 1;height: 100%;max-width: 100%">
     <div class="boxHeader" v-if="!us.me.IsRecorder" style="padding: 4px">
-      webrtc
-
+      {{t('videoConference')}}
       <pod-menu :pod="pod" :zone="zone" />
     </div>
   </div>

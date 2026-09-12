@@ -1,6 +1,6 @@
 import {usePanelStore} from 'src/room/panelManager/panelStore';
 import {useUsersStore} from 'src/room/users/usersStore';
-import {PanelType, type MessageRequest, type PanelController} from 'src/model/messaging_pb';
+import {type PanelController, PanelType, type StageController, StageType} from 'src/model/messaging_pb';
 //import hub from 'src/room/plugins/hub';
 import {useRtcStore} from 'src/room/webrtc/rtcStore';
 import layout from 'src/room/layout/layout.ts';
@@ -12,6 +12,9 @@ import {rtcManager} from 'src/room/webrtc/manager.ts';
 //import manager from "src/room/whiteboard/manager.ts";
 import signalHelper from "src/room/plugins/signalHelper.ts";
 import {useDiagramStore} from "src/room/diagram/diagramStore.ts";
+import type {PodInstance, PodType} from "@/room/types/pod.ts";
+import {getPod} from "@/room/layout/podRegistry.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 
 //const layoutStore = useLayoutStore()
 
@@ -51,6 +54,37 @@ const panelManager = {
     const c = {} as  PanelController
     c.activePanel = PanelType.Diagram;
     signalHelper.sendMessage("panelController" , c)
+
+  },
+  onStageSelected(pod : PodInstance) {
+    let t = pod.type;
+    console.log(t)
+    const s : StageType = StageType[t as keyof typeof StageType] // t as  unknown as StageType;
+    console.log(s)
+
+    const us = useUsersStore();
+    if (us.me.role === 0) return;
+    const c = {} as  StageController
+    c.ActiveStage = s;
+    signalHelper.sendMessage("StageController" , c)
+
+  },
+  parseStageMessage: function (m: StageController): any {
+    if (m == null) return;
+    const a = m.ActiveStage;
+   console.warn(a)
+
+
+    this.parseStage(a)
+
+  },
+  parseStage: function (a: StageType): any {
+    const ls = useLayoutMStore()
+    if(ls.mobilePod?.type !=='diagram' && a == StageType.diagram){
+      useDiagramStore().model.pageId="noSelect"
+    }
+    const  pod : PodInstance = getPod( StageType[a] as PodType)
+    useLayoutMStore().setMainPod(pod)
 
   },
   onConferenceIconClick() {
@@ -133,20 +167,25 @@ const panelManager = {
     const panelStore = usePanelStore();
     panelStore.activePanel = PanelType.Player;
     panelStore.prevPanel = PanelType.Player;
-    layout.resizeEvent();
-    this.disableScreen();
+    const  pod : PodInstance = getPod("player")
+    useLayoutMStore().setMainPod(pod)
+    //layout.resizeEvent();
+    //this.disableScreen();
   },
 
   activeOfficeFromServer: function () {
     this.setOfficePanel();
-    this.disableScreen();
+    //this.disableScreen();
     videoPlayer.dispose();
   },
   setOfficePanel() {
     const panelStore = usePanelStore();
     panelStore.activePanel = PanelType.Office;
     panelStore.prevPanel = PanelType.Office;
-    layout.resizeEvent();
+
+    const  pod : PodInstance = getPod("office")
+    useLayoutMStore().setMainPod(pod)
+    //layout.resizeEvent();
   },
 
   setDiagramPanel() {
@@ -189,7 +228,7 @@ const panelManager = {
   setScreenEnable() {
     const rtcStore = useRtcStore();
     const panelStore = usePanelStore();
-    videoPlayer.dispose();
+   // videoPlayer.dispose();
     panelStore.activePanel = PanelType.ScreenShare;
 
    // layout.resizeEvent();

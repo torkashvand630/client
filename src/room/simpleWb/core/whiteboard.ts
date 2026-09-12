@@ -17,7 +17,7 @@ import {
 import type {
     DocOp,
     LayerAction,
-    LayerState,
+    LayerState, PeerPresence,
     SelectionCapabilities,
     SerializedObject,
     StyleState,
@@ -42,6 +42,8 @@ import {
 import simpleWb from "@/room/simpleWb/simpleWb.ts";
 import {useSimpleWbStore} from "@/room/simpleWb/simpleWbStore.ts";
 import {wbService} from "@/room/simpleWb/wbService.ts";
+import wbMinify from "@/room/simpleWb/minify.ts";
+import {reactive} from "vue";
 
 export const MIN_ZOOM = 0.05
 export const MAX_ZOOM = 20
@@ -105,6 +107,8 @@ export class Whiteboard {
     style: StyleState
     tool: ToolId = 'select'
     theme: 'light' | 'dark'
+
+     clearPeers(): void {}
 
     private listeners: { [K in keyof WhiteboardEvents]: Set<Listener<K>> } = {
         selection: new Set(),
@@ -329,6 +333,12 @@ export class Whiteboard {
         await this.applyOps(redo)
         const entry = History.entry(label, this.peerId, redo, undo)
         this.history.push(entry)
+        console.log(entry)
+         let t =wbMinify.minify(entry)
+        if(t){
+            (entry as any).redo[0].objects[0] = t
+        }
+        console.log(entry)
         this.channel.post({type: 'commit', entry})
     }
 
@@ -338,6 +348,7 @@ export class Whiteboard {
         //await this.applyOps(redo)
         const entry = History.entry(label, this.peerId, redo, undo)
         this.history.push(entry)
+       // wbMinify.minify(entry)
         this.channel.post({type: 'commit', entry})
     }
 
@@ -347,6 +358,9 @@ export class Whiteboard {
     /* ------------------------------------------------------------------ */
 
     async undo(): Promise<void> {
+        console.log('undo')
+        this.canvas.discardActiveObject() //.discardActiveGroup();
+        this.canvas.renderAll();
         const step = this.history.undo()
         if (!step) return
         await this.applyOps(step.ops)
@@ -360,6 +374,8 @@ export class Whiteboard {
     }
 
     async redo(): Promise<void> {
+        this.canvas.discardActiveObject() //.discardActiveGroup();
+        this.canvas.renderAll();
         const step = this.history.redo()
         if (!step) return
         await this.applyOps(step.ops)
@@ -537,6 +553,7 @@ export class Whiteboard {
         patch: Partial<StyleState>,
         obj?: FabricObject
     ): Record<string, unknown> {
+        console.error('styleToProps')
         const props: Record<string, unknown> = {}
         const isText = obj instanceof IText
         const isPathOrLine = obj instanceof Path || obj instanceof Line
@@ -1623,12 +1640,13 @@ export class Whiteboard {
         for (const obj of this.canvas.getActiveObjects()) {
             if (!isTracked(obj)) continue
             changes[obj.uid] = snapshotProps(obj)
-            if ((obj as any).group) {
-                changes[obj.uid]['top'] = (obj as any).group.top + obj.top
-                changes[obj.uid]['left'] = (obj as any).group.left + obj.left
-                console.log(changes)
-            }
+            // if ((obj as any).group) {
+            //     changes[obj.uid]['top'] = (obj as any).group.top + obj.top
+            //     changes[obj.uid]['left'] = (obj as any).group.left + obj.left
+            //     console.log(changes)
+            // }
         }
+        console.error(changes)
         if (Object.keys(changes).length) this.channel.post({type: 'live', changes})
     }
 

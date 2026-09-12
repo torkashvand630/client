@@ -10,6 +10,9 @@ import {useSimpleWbStore} from "@/room/simpleWb/simpleWbStore.ts";
 import {useFileStore} from "@/room/file/file/fileStore.ts";
 import {wbService} from "@/room/simpleWb/wbService.ts";
 import appData from "@/plugins/appData.ts";
+import wbMinify from "@/room/simpleWb/minify.ts";
+import minify from "@/room/simpleWb/minify.ts";
+import {DecompressBlob} from "@/room/simpleWb/util.ts";
 
 //const transport: Transport
 const simpleWb = {
@@ -23,7 +26,7 @@ const simpleWb = {
         const {transport} = await createTransport(r)
     },
     parse: function (m: SimpleWbMessage) {
-        //console.log(m)
+        // console.log(m)
         // console.log(manager)
 
         if (m == null) return;
@@ -49,22 +52,43 @@ const simpleWb = {
         console.warn('setViewport(z, x, y)', c.getZoom(), c.viewportTransform)
     },
     getBasicMessage(m: SimpleWbMessage) {
-        //console.log(m)
-        const m2 = JSON.parse(m.data);
-        const msg = m2 as SyncMessage
-        //  console.log(msg)
-        if (!msg || typeof msg !== 'object' || msg.peer === useUsersStore().me.id) return
-        switch (msg.type) {
-            case "welcome":
-                this.getSelectDoc(m, msg)
-                break;
-            default:
-                this.wb.handleMessage(msg)
+        (async () => {
+            const zipData = m.zipData
+            if(zipData && zipData.length > 0) {
 
-        }
+               await DecompressBlob(zipData).then((value)=>{
+                    console.log(value)
+                    m.data = value
+
+                })
+            }
+            const m2 = JSON.parse(m.data);
+            const msg = m2 as SyncMessage
+            //  console.log(msg)
+            if (!msg || typeof msg !== 'object' || msg.peer === useUsersStore().me.id) return
+            switch (msg.type) {
+                case "welcome":
+                    this.getSelectDoc(m, msg)
+                    break;
+                default:
+                    this.handleBasicMessage(msg)
+
+            }
+        })();
+        //console.log(m)
+
 
     },
+    handleBasicMessage(m: SyncMessage) {
+
+        if (m.type == 'commit') {
+            let t = wbMinify.maxify(m.entry);
+            if (t) (m.entry as any).redo[0].objects[0] = t
+        }
+        this.wb.handleMessage(m)
+    },
     getSelectDoc(m: SimpleWbMessage, msg: SyncMessage) {
+        console.log(m)
         const store = useSimpleWbStore()
         store.manualEdit = false
         if (!simpleWb.wb) return;
@@ -88,6 +112,17 @@ const simpleWb = {
         //     document.querySelector("#my_img");
         this.wb.canvas.backgroundImage?.dispose()
         const f = wbService.activeFile;
+
+
+
+        if(msg.type=='welcome'){
+
+            for(let i=0; i<msg.objects.length;i++){
+                let t = minify.maxify22(msg.objects[i])
+                if(t) msg.objects[i]=t
+            }
+           // console.log(kk)
+        }
         if (f.ID == 0) {
             this.wb.handleMessage(msg).then(() => {
                 wbService.onResize()

@@ -1,92 +1,87 @@
 <template>
 
 
+  <!--       <div v-if="useJoinStore().connectionState.wsConnected">-->
+  <div style="flex-grow: 1 !important;"></div>
+  <UButton v-if="  us.perm.board"
+           color="neutral" variant="ghost" size="sm"
+           :disabled="!us.perm.board || wbStore.tmpDisable || wbStore.pageSelected < 2"
+           @click="wbService.prevPage()"
+           icon="lucide:chevron-left"
+           class="!w-6 wPageNave"/>
 
-<!--       <div v-if="useJoinStore().connectionState.wsConnected">-->
-        <div style="flex-grow: 1 !important;"></div>
-        <UButton  v-if="  us.perm.board"
-                  color="neutral" variant="ghost" size="sm"
-                  :disabled="!us.perm.board || wbStore.tmpDisable || wbStore.pageSelected < 2"
-                  @click="wbService.prevPage()"
-                  :icon="icons.arrowLeft"
-                  class="!w-7 wPageNave"/>
+  <!--   <USelect size="sm" v-model="wbStore.pageSelected" :items="wbStore.getPageList"
+             class="style-control"
+             :disabled="!us.perm.board || wbStore.tmpDisable"   placeholder="codecOption"
+             @update:model-value="pageSelect()"
+    /> -->
 
-      <!--   <USelect size="sm" v-model="wbStore.pageSelected" :items="wbStore.getPageList"
-                 class="style-control"
-                 :disabled="!us.perm.board || wbStore.tmpDisable"   placeholder="codecOption"
-                 @update:model-value="pageSelect()"
-        /> -->
+  <USelect size="sm" v-model="wbStore.pageSelected" :items="wbStore.getPageList"
+           class="w-14" arrow="false"
+           variant="soft"
+           :disabled="!us.perm.board || wbStore.tmpDisable"
+           @update:model-value="pageSelect()"
+  />
 
-           <USelect size="sm" v-model="wbStore.pageSelected" :items="wbStore.getPageList"
-                 class="w-15" arrow="false"
-                 variant="soft"
-                 :disabled="!us.perm.board || wbStore.tmpDisable"    
-                 @update:model-value="pageSelect()"
-           />
-
-        <UButton  v-if="us.perm.board"
-                  color="neutral" variant="ghost" size="sm"
-                  :disabled="!us.perm.board || wbStore.tmpDisable ||  (wbStore.pageSelected >= wbStore.activeFile.pageCount)"
-                  @click="wbService.nextPage()"
-                  :icon="icons.arrowRight"
-                  class="!w-7 wPageNave"/>
-
-        <UTooltip v-if="us.perm.board && !wbStore.loadError" :text="t('edit')" :content="{ side: 'bottom' }">
-          <UButton   :disabled="wbStore.tmpDisable"
-                     variant="ghost" :color="wbStore.manualEdit ? 'primary' : 'neutral'" size="sm"
-                     :icon="icons.pencil" @click="manualEditClick"
-                     class="!w-7"/>
-        </UTooltip>
+  <UButton v-if="us.perm.board"
+           color="neutral" variant="ghost" size="sm"
+           :disabled="!us.perm.board || wbStore.tmpDisable ||  (wbStore.pageSelected >= wbStore.activeFile.pageCount)"
+           @click="wbService.nextPage()"
+           icon="lucide:chevron-right"
+           class="!w-6 wPageNave"/>
 
   <UTooltip v-if="us.perm.board && !wbStore.loadError" :text="t('edit')" :content="{ side: 'bottom' }">
-    <UButton   :disabled="wbStore.tmpDisable"
-               variant="ghost" :color="wbStore.manualEdit ? 'primary' : 'neutral'" size="md"
-               icon="solar:pen-new-square-line-duotone" @click="manualEditClick"
-               class="!w-7"/>
+    <UButton :disabled="wbStore.tmpDisable"
+             variant="ghost" :color="wbStore.manualEdit ? 'primary' : 'neutral'" size="sm"
+             icon="lucide:square-pen" @click="manualEditClick"
+             class="!w-8 ms-1"/>
   </UTooltip>
 
-        <UTooltip v-if="us.perm.board" :text="t('file_management')" :content="{ side: 'bottom' }">
-          <UButton size="sm"
-                   color="neutral" variant="ghost"
-                   :icon="icons.upload"   @click="fileIconClick" />
-        </UTooltip>
 
 
-<!--         &lt;!&ndash; Reset confirmation is a UModal now: Nuxt UI has no ConfirmPopup. &ndash;&gt;-->
-<!--         <UTooltip v-if="us.perm.board" :text="t('resetThisPage')" :content="{ side: 'bottom' }">-->
-<!--           <UButton @click="resetConfirm($event)"   size="sm"-->
-<!--                 color="neutral" variant="ghost"-->
-<!--                 :disabled="wbStore.tmpDisable"-->
-<!--                 :icon="icons.trash" />-->
-<!--         </UTooltip>-->
+  <UTooltip v-if="us.perm.board" :text="t('file_management')" :content="{ side: 'bottom' }">
+    <UButton size="sm"
+             color="neutral" variant="ghost"
+             icon="lucide:upload" @click="fileIconClick"/>
+  </UTooltip>
 
-<!--       </div>-->
-<!--      <div style="flex-grow: 1 !important;"></div>-->
 
-<!--      <wb-action-menu />-->
-      <UTooltip :text="t('full_screen')" :content="{ side: 'bottom' }">
-        <UButton  color="neutral" variant="ghost"
-                  size="sm" style="  padding: 5px"
-                  @click="fullscreen.toggle('PwbBox')" >
+  <!--         &lt;!&ndash; Reset confirmation is a UModal now: Nuxt UI has no ConfirmPopup. &ndash;&gt;-->
+  <!--         <UTooltip v-if="us.perm.board" :text="t('resetThisPage')" :content="{ side: 'bottom' }">-->
+  <!--           <UButton @click="resetConfirm($event)"   size="sm"-->
+  <!--                 color="neutral" variant="ghost"-->
+  <!--                 :disabled="wbStore.tmpDisable"-->
+  <!--                 :icon="icons.trash" />-->
+  <!--         </UTooltip>-->
 
-          <icon-max size="10" />
-        </UButton>
-      </UTooltip>
+  <!--       </div>-->
+  <!--      <div style="flex-grow: 1 !important;"></div>-->
 
-      <!-- Replaces PrimeVue's `ConfirmPopup` / `confirm.require()` for the
-           "reset this page" flow. -->
-      <UModal v-model:open="resetOpen" :title="t('resetThisPage')">
-        <template #body>
-          <p>{{ t('AreYouSure') }}</p>
-        </template>
+  <!--      <wb-action-menu />-->
+  <UTooltip :text="t('full_screen')" :content="{ side: 'bottom' }">
+    <UButton color="neutral" variant="ghost"
+             size="sm"
+             icon="lucide:maximize"
+             @click="fullscreen.toggle('simpleWb_box')">
 
-        <template #footer>
-          <div class="flex w-full justify-end gap-2">
-            <UButton color="neutral" variant="outline" :label="t('cancel')" @click="resetOpen = false" />
-            <UButton color="error" :label="t('resetThisPage')" @click="resetAccept" />
-          </div>
-        </template>
-      </UModal>
+
+    </UButton>
+  </UTooltip>
+
+  <!-- Replaces PrimeVue's `ConfirmPopup` / `confirm.require()` for the
+       "reset this page" flow. -->
+  <UModal v-model:open="resetOpen" :title="t('resetThisPage')">
+    <template #body>
+      <p>{{ t('AreYouSure') }}</p>
+    </template>
+
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton color="neutral" variant="outline" :label="t('cancel')" @click="resetOpen = false"/>
+        <UButton color="error" :label="t('resetThisPage')" @click="resetAccept"/>
+      </div>
+    </template>
+  </UModal>
 
 
 </template>
@@ -103,20 +98,22 @@ import {useLocalStore} from "src/stores/localStore.ts";
 import {useFileStore} from "@/room/file/file/fileStore.ts";
 import fullscreen from "@/room/components/fullScreen/fullscreen.ts";
 import IconMax from "src/assets/icon/iconMax.vue";
-import { icons } from "src/ui/icons";
+import {icons} from "src/ui/icons";
 import {useToast} from "@nuxt/ui/composables/useToast";
 //import hhh from "zzzzz/blocksuite/helper/hhh.ts";
 import WbActionMenu from "src/room/simpleWb/wbActionMenu.vue";
 import {wbService} from "@/room/simpleWb/wbService.ts";
+import {getPod} from "@/room/layout/podRegistry.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 
 const toast = useToast();
 const t = useLocalStore().get;
 const wbStore = useSimpleWbStore();
 const settingStore = useSettingsStore();
-const us=useUsersStore();
+const us = useUsersStore();
 
 function manualEditClick() {
-  if(wbStore.tmpDisable) {
+  if (wbStore.tmpDisable) {
     return
   }
   wbService.onEditBtnClick()
@@ -125,11 +122,14 @@ function manualEditClick() {
   // wbService.setReadOnly();
   //manager.setReadOnly();
 }
+
 let fileIconClick = function () {
-  useFileStore().tab.value = 'list';
+  const pod = getPod('files')
+  useLayoutMStore().addMobilePod(pod)
+ /* useFileStore().tab.value = 'list';
   settingStore.activeTab = 'file';
   settingStore.rDrawer = true;
-  settingStore.title = t('file_management');
+  settingStore.title = t('file_management');*/
 };
 
 const pageSelect = function () {
@@ -159,11 +159,11 @@ const resetAccept = () => {
 </script>
 
 
-
 <style scoped>
 [dir='rtl'] .wPageNave {
   rotate: 180deg;
 }
+
 .wbToolbar {
   padding: 0 4px;
   display: flex;

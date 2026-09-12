@@ -1,7 +1,7 @@
 <template>
   <div class="box">
     <div class="boxHeader">
-      <span>office file</span>
+      {{t('officeFiles')}}
       <pod-menu :pod="pod" :zone="zone"/>
     </div>
     <div class="boxBody" style="align-items: center">

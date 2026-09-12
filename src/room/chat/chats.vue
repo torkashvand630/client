@@ -95,6 +95,7 @@ onUnmounted(() => {
 .chatList{
   display: flex;
   flex-direction: column-reverse;
+  overflow: hidden;
 }
 
 .chatScroll {

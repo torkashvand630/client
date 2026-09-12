@@ -32,8 +32,11 @@
   color:  var(--color-neutral-500)!important;
 }
 .dark .text-default{
-  color:  var(--color-neutral-300)!important;
+  color:  var(--color-neutral-400)  !important;
+  /*color:  color-mix(in oklab, var(--color-neutral-300)  , transparent)*/
+
 }
+
 html,
 body,
 #app {

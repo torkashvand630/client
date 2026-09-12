@@ -1,7 +1,7 @@
 <template>
   <div class="box">
     <div class="boxHeader"  >
-      <span>screen</span>
+      {{t('screenSharing')}}
       <pod-menu :pod="pod" :zone="zone"/>
     </div>
     <div class="boxBody screenShare">
@@ -18,7 +18,8 @@ import type { LocalTrack, RemoteTrack } from 'livekit-client';
 import { RemoteAudioTrack } from 'livekit-client';
 import type {PodInstance, PodZone} from "@/room/types/pod.ts";
 import PodMenu from "@/room/components/podMenu.vue";
-
+import {useLocalStore} from "@/stores/localStore.ts";
+const t = useLocalStore().get;
 const props = defineProps<{
   pod: PodInstance;
   zone: PodZone;

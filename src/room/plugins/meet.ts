@@ -53,7 +53,7 @@ const meet: {
     if (m.DiagramModel ) diagram.initModel(m.DiagramModel);
     if (m.OfficeFileDto) officeFileService.setBaseDto(m.OfficeFileDto);
     panelManager.parse(m.activePanel);
-
+    panelManager.parseStage(m.ActiveStage);
     fileService.setFileList(m.fileList);
 
     if (m.VideoPlayerDto) videoPlayer.GetFirstVideoPlayerDto(m.VideoPlayerDto);

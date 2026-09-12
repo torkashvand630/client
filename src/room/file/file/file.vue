@@ -1,15 +1,13 @@
 <template>
   <div  class="box">
     <div class="boxHeader">
-      <span>file</span>
+      {{t('files')}}
       <pod-menu :pod="pod" :zone="zone" />
     </div>
     <div class="boxBody !p-1 filePanel" >
 
-
-
       <div style="max-width: 100%;width: 600px;margin-top: 10px;height: 35px">
-        <UTabs v-model="tabValue" :items="options" :content="false" class="w-full" />
+        <UTabs v-model="tabValue" :items="options" :content="false" color="secondary"   class="w-full" />
       </div>
       <div class="autoscroll pod-scroll"  >
         <div class="autoscrollInto">

@@ -30,16 +30,16 @@ interface ToolSpec {
 const groups: ToolSpec[][] = [
   [
     { id: 'select', label: 'Select', icon:CursorIcon, shortcut: 'V' },
-    { id: 'pan', label: 'Pan', icon:HandIcon, shortcut: 'H' }
+    { id: 'pan', label: 'Pan', icon:'lucide:hand', shortcut: 'H' }
   ],
   [
     { id: 'freehand', label: 'Freehand', icon:PencilIcon, shortcut: 'P' },
-    { id: 'brush', label: 'Brush', icon:BrushIcon, shortcut: 'B' }
+    { id: 'brush', label: 'Brush', icon:'solar:pipette-line-duotone', shortcut: 'B' }
   ],
   [
-    { id: 'line', label: 'Line', icon:LineIcon, shortcut: 'L' },
+    { id: 'line', label: 'Line', icon:'lucide:slash', shortcut: 'L' },
     { id: 'rect', label: 'Rectangle', icon:RectangleIcon, shortcut: 'R' },
-    { id: 'ellipse', label: 'Ellipse', icon:EllipseIcon, shortcut: 'O' }
+    { id: 'ellipse', label: 'Ellipse', icon:'solar:record-outline', shortcut: 'O' }
   ],
   [
     { id: 'text', label: 'Text', icon:TextIcon, shortcut: 'T' },
@@ -80,7 +80,7 @@ const activeTool = computed(() => useSimpleWbStore().toolId)
 .toolbar-group {
   display: flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: 0.5rem;
 }
 
 .toolbar-divider {

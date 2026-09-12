@@ -8,6 +8,7 @@ import { useSettingsStore } from 'src/room/settings/settingsStore';
 import { useUsersStore } from 'src/room/users/usersStore';
 import { useLocalStore } from 'src/stores/localStore';
 import signalHelper from "src/room/plugins/signalHelper.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 
 const videoPlayer = {
   isActive: false,
@@ -21,18 +22,19 @@ const videoPlayer = {
     playerStore.model = m;
     playerStore.tmpUrl = m.url;
     panelManager.setPlayerPanel();
-    (async () => await this.start(true))();
+    //(async () => await this.start(true))();
     //usePanelStore().activePanel=ActivePanelType.Player
-    // setTimeout(async () => {
-    //   await this.start(true)
-    // }, 0)
+    setTimeout(async () => {
+      await this.start(true)
+    }, 500)
   },
 
   GetFirstVideoPlayerDto(m: VideoPlayerDto) {
     if (!m) return;
     const playerStore = usePlayerStore();
 
-    if (usePanelStore().activePanel == PanelType.Player) this.SetVideoPlayerDto(m);
+   // if (usePanelStore().activePanel == PanelType.Player) this.SetVideoPlayerDto(m);
+    if (useLayoutMStore().mainPod.type== 'player' ) this.SetVideoPlayerDto(m);
     else playerStore.model = m;
     playerStore.tmpUrl = m.url;
   },

@@ -4,6 +4,8 @@ import signalHelper from "@/room/plugins/signalHelper.ts";
 import appData from "@/plugins/appData.ts";
 import simpleWb from "@/room/simpleWb/simpleWb.ts";
 import {useSimpleWbStore} from "@/room/simpleWb/simpleWbStore.ts";
+import type {SyncBody} from "@/room/simpleWb/types";
+import {usePresence} from 'src/room/simpleWb/composables/usePresence.ts'
 //import appData from '@/r'
 export const wbService = {
     activeDocID: '00',
@@ -69,7 +71,7 @@ export const wbService = {
     },
     setViewport() {
         return;
-        const canvas = simpleWb.wb.canvas;
+       /* const canvas = simpleWb.wb.canvas;
         console.error(simpleWb.wb.canvas)
         let f = this.activeFile
         const backgroundElm = document.getElementById('backgroundElm')
@@ -104,7 +106,7 @@ export const wbService = {
         backgroundElm.style.setProperty('background-repeat', 'no-repeat');
         backgroundElm.style.setProperty('background-image', `url(${bgImage})`);
         backgroundElm.style.setProperty('background-position-x', left + 'px');
-        backgroundElm.style.setProperty('background-position-y', top + 'px');
+        backgroundElm.style.setProperty('background-position-y', top + 'px');*/
         //backgroundElm.style.setProperty('background-position', left + 'px , ' + top+'px' );//'0 , 0');
 
     },
@@ -131,8 +133,12 @@ export const wbService = {
     },
     getChangeEditor(m: SimpleWbMessage) {
         console.warn(m);
+
+
         const store = useSimpleWbStore()
         if (m == null) return;
+        simpleWb.wb.clearPeers()
+        //usePresence(simpleWb.wb).clearPeers()
         if (m.sender == useUsersStore().me.id) {
             console.error('me editor')
             const t = m.data == "" ? 0 : 1000
@@ -148,6 +154,10 @@ export const wbService = {
             this.setReadOnly()
         }
 
+
+    },
+
+    sendCommit(msg: SyncBody){
 
     }
 

@@ -5,14 +5,14 @@
     <div class="topbar-brand">
       <select-lang />
       <user-raction />
-      <layout-btn show-reverse-layout="true" />
+<!--      <layout-btn show-reverse-layout="true" />-->
 <!--      <raise-hand />-->
       <volume-btn />
       <full-screen-btn />
       <config-btn />
     </div>
   </template>
-  <div class="toolbarMainBtn">
+<!--  <div class="toolbarMainBtn">
 
     <template v-if="layout.width > 900">
       <UTooltip v-if="us.perm.board " :text="t('ProfessionalWhiteboard')"><UButton color="neutral" variant="soft" size="sm" @click="panelManager.onProfessionalWhiteboardIconClick()" aria-haspopup="true" class="!p-1">
@@ -57,7 +57,7 @@
         <UButton variant="ghost" size="sm" color="neutral" :icon="piIcon('bars')" aria-haspopup="true" />
       </UDropdownMenu>
     </template>
-  </div>
+  </div>-->
 
 
 </template>

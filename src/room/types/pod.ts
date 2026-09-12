@@ -1,3 +1,9 @@
+
+
+
+import type {StageType} from "@/model/messaging_pb.ts";
+
+//export type PodType = StageType
 export type PodType =
     | 'empty'
     | 'whiteboard'
@@ -9,12 +15,20 @@ export type PodType =
     | 'qa'
     | 'chat'
     | 'attendees'
-    | 'officeLibre'
     | 'diagram'
-    | 'officeOnly'
     | 'screen'
     | 'player'
+    | 'officeFile'
+    | 'office'
+    | 'playerFile'
+    | 'desktopStream'
 
+
+export function convertStageTypeToPodType(a : StageType): PodType {
+    const podType =  a as unknown as PodType;
+
+    return podType;
+}
 
 export type PodZone = 'stage' | 'side' | 'drawer' | 'main';
 
@@ -23,9 +37,14 @@ export interface PodInstance {
     id: string;
     type: PodType;
     title: string;
-    /** splitpanes size in % */
     size: number;
     icon: any;
+    inSide: boolean;
+    inStage: boolean;
+    inDrawer: boolean;
+    inMainStage: boolean;
+    enable:boolean;
+    showInMenu: boolean;
 }
 
 export interface PlacedPod extends PodInstance {
@@ -60,6 +79,12 @@ export interface PodMeta {
     accent: string;
     ring: string;
     preferredZone: PodZone;
+    inSide: boolean;
+    inStage: boolean;
+    inDrawer: boolean;
+    inMainStage: boolean;
+    enable:boolean;
+    showInMenu: boolean;
 }
 
 export interface SplitpanesPaneSize {

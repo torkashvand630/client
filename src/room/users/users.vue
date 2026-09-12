@@ -3,17 +3,21 @@
   <div class="box">
     <div class="boxHeader" v-if="!us.me.IsRecorder" style="padding: 4px">
       <span>{{ t('users') }} ({{ us.users.size }})</span>
-      <UButton v-if="us.me.role" variant="ghost" @click="userSettingClick" class="!p-4">
-        <UIcon :name="icons.settingsAlt" class="size-[18px]" />
-      </UButton>
+      <div>
+        <UButton v-if="us.me.role" color="neutral" variant="ghost" @click="userSettingClick">
+          <UIcon name="lucide:settings-2" class="size-[16px]"/>
+        </UButton>
 
-      <pod-menu :pod="pod" :zone="zone" />
+        <pod-menu :pod="pod" :zone="zone"/>
+      </div>
+
     </div>
     <div class="boxBody" style="padding: 5px 0">
-      <div ref="scrollRef" class="usersScroll pod-scroll" @scroll="onScroll">
-        <div style="display: flex;flex-direction: column">
-        <div v-for="[a, b] in us.users" :key="a" class="userItem"
-         :style=" b.role ? 'order:'+ b.JoinTime : 'order:' + (2  * Number(b.JoinTime )) " >
+      <div ref="scrollRef" class="autoscroll pod-scroll" @scroll="onScroll">
+        <div class="autoscrollInto">
+          <div style="display: flex;flex-direction: column">
+            <div v-for="[a, b] in us.users" :key="a" class="userItem"
+                 :style=" b.role ? 'order:'+ b.JoinTime : 'order:' + (2  * Number(b.JoinTime )) ">
 
             <span>
                 <UIcon v-if="!b.raiseHand" :name="icons.user"
@@ -21,50 +25,51 @@
                  <icon-hand v-else width="18" height="18" style="color: #3b82f6"/>
             </span>
 
-          <UDropdownMenu
-              v-if="us.me.role || us.perm.chat"
-              :items="menuItems"
-              @update:open="(v: boolean) => v && selectItem(b as Participant)"
-              :ui="{ content: 'w-56' }"
-          >
+              <UDropdownMenu
+                  v-if="us.me.role || us.perm.chat"
+                  :items="menuItems"
+                  @update:open="(v: boolean) => v && selectItem(b as Participant)"
+                  :ui="{ content: 'w-56' }"
+              >
             <span class="userItemDropDownIcon ripple-box">
-                <UIcon :name="icons.moreHorizontalCircle" class="pc !mt-1 !mx-1 size-4"/>
+                <UIcon name="solar:menu-dots-bold" class="pc !mt-1 !mx-1 size-4"/>
             </span>
-          </UDropdownMenu>
+              </UDropdownMenu>
 
 
-          <span :class="'userItemName IsRecorder_' + b.IsRecorder ">
+              <span :class="'userItemName IsRecorder_' + b.IsRecorder ">
             {{ b.name }}
-            <span v-if="a==us.me.id" class="mx-0.5" >({{ t('you') }})</span>
-             <span v-if="b.reaction>0" class="!ms-1" >
-                <user-reaction-icon :size="16" :reaction="b.reaction" color="orange" />
+            <span v-if="a==us.me.id" class="mx-0.5">({{ t('you') }})</span>
+             <span v-if="b.reaction>0" class="!ms-1">
+                <user-reaction-icon :size="16" :reaction="b.reaction" color="orange"/>
              </span>
           </span>
-          <div style="height: 15px;" class="flex items-center">
-            <UIcon v-if="b.permission?.audio" :name="micIcon" class="userItemPermIcon" :id="'userItemMic-'+a" />
-            <UIcon v-if="b.permission?.video" :name="videoIcon" class="userItemPermIcon" />
-            <UIcon v-if="b.permission?.board" :name="pencilIcon" class="userItemPermIcon" />
+              <div style="height: 15px;" class="flex items-center">
+                <UIcon v-if="b.permission?.audio" :name="micIcon" class="userItemPermIcon" :id="'userItemMic-'+a"/>
+                <UIcon v-if="b.permission?.video" :name="videoIcon" class="userItemPermIcon"/>
+                <UIcon v-if="b.permission?.board" :name="pencilIcon" class="userItemPermIcon"/>
+              </div>
+              <!--          <span v-if="b.raiseHand" class="!ms-1" >-->
+              <!--            <icon-hand  width="18" height="18"  />-->
+              <!--          </span>-->
+
+            </div>
           </div>
-<!--          <span v-if="b.raiseHand" class="!ms-1" >-->
-<!--            <icon-hand  width="18" height="18"  />-->
-<!--          </span>-->
 
+          <UButton
+              v-show="showScrollTop"
+              class="usersScrollTop rounded-full"
+              color="neutral"
+              variant="solid"
+              size="sm"
+              :icon="piIcon('arrow-up')"
+              @click="scrollToTop"
+          />
         </div>
-        </div>
-
-        <UButton
-            v-show="showScrollTop"
-            class="usersScrollTop rounded-full"
-            color="neutral"
-            variant="solid"
-            size="sm"
-            :icon="piIcon('arrow-up')"
-            @click="scrollToTop"
-        />
       </div>
     </div>
   </div>
-  <show-permission />
+  <show-permission/>
 </template>
 <script setup lang="ts">
 import {useUsersStore} from 'src/room/users/usersStore';
@@ -74,8 +79,8 @@ import type {Participant} from 'src/model/model_pb';
 import {useUserManagerStore} from 'src/room/users/userManagerStore';
 import {useSettingsStore} from 'src/room/settings/settingsStore';
 import {computed, reactive, ref} from 'vue';
-import { piIcon, icons } from "src/ui/icons";
-import { legacyMenuItems } from "src/ui/menu";
+import {piIcon, icons} from "src/ui/icons";
+import {legacyMenuItems} from "src/ui/menu";
 //import PermissionService from 'src/room/users/permissionService';
 import chatService from "src/room/chat/chatService.ts";
 import IconHand from "src/assets/icon/iconHand.vue";
@@ -120,7 +125,7 @@ function onScroll() {
 }
 
 function scrollToTop() {
-  scrollRef.value?.scrollTo({ top: 0, behavior: 'smooth' });
+  scrollRef.value?.scrollTo({top: 0, behavior: 'smooth'});
 }
 
 const selectItem2 = function (b: Participant) {
@@ -180,7 +185,7 @@ function openUserModal(activeTab: string) {
   let permissionModel = managerStore.permissionModel;
 
   permissionModel.userID = p.id;
-  permissionModel.currentUserRole=p.role;
+  permissionModel.currentUserRole = p.role;
   // permissionModel.title = t('userPermissionTitle') + p.name
   permissionModel.type = 'user';
   let clone = Object.assign({}, p.permission);
@@ -285,8 +290,8 @@ function userSettingClick() {
   overflow: hidden;
 }
 
-.userItemName.IsRecorder_true{
-  color: orangered!important;
+.userItemName.IsRecorder_true {
+  color: orangered !important;
 }
 
 .userList {

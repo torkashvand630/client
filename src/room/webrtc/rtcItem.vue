@@ -20,8 +20,8 @@
       <div class="rtcUserInfo">
         <div :id="'name-' + props.item.id" class="rtcUserInfoInto" style="font-size: 10px;">
 
-          <icon-mic v-if="props.item?.audioTrack" style="font-size: 18px;padding-inline-end: 5px"/>
-          <icon-mic-off v-else style="font-size: 18px;padding-inline-end: 5px"/>
+          <icon-mic v-if="props.item?.audioTrack" style="padding-inline-end: 5px"/>
+          <icon-mic-off v-else style="padding-inline-end: 5px"/>
 
           <span @click="userClick" class="rtcUserName" >
             {{  props.item.w > 90 ? props.item.name : '..'   }}
@@ -148,7 +148,7 @@ onUnmounted(() => {
   background-color: var(--ui-color-neutral-300);
   max-height: 18px;
   flex-direction: row;
-  padding: 0 4px;
+  padding: 0 6px;
   border-radius: 8px;
   margin-bottom: 4px;
   opacity: 1;
@@ -159,13 +159,11 @@ onUnmounted(() => {
 .rtcUserInfoInto :where(svg) {
   padding: 0;
   margin: 0;
-  width: 11px;
-  height: 11px;
+
 }
 
 .rtcUserInfoInto button {
   padding: 0;
-  padding-top: 3px;
   margin: 0;
   width: 18px;
   height: 18px !important;
@@ -225,10 +223,10 @@ onUnmounted(() => {
 }
 
 .dark .participantItem {
-  background-color: var(--ui-color-neutral-950);
+  background-color: var(--ui-color-neutral-900);
 }
 .dark.darkness .participantItem {
-  background-color: var(--ui-color-neutral-900);
+  background-color: var(--ui-color-neutral-950);
 }
 .participantPin_true {
   .participantVideo {

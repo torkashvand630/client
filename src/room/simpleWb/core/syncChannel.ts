@@ -43,6 +43,7 @@ export class SyncChannel extends BaseTransport {
   }
 
   protected send(payload: SyncMessage): void {
+    //console.log(payload)
     if(useSimpleWbStore().getReadOnly) return;
     let jj = JSON.stringify(payload)
     //signalHelper.sendMessage('simpleWb',jj)

@@ -33,12 +33,17 @@ import {useUsersStore} from "@/room/users/usersStore.ts";
 import ToolbarExtra from "@/room/simpleWb/components/ToolbarExtra.vue";
 import {useJoinStore} from "@/room/join/joinStore.ts";
 import { useUiLayout } from "src/stores/useUiLayout.js";
+import type {PodInstance, PodZone} from "@/room/types/pod.ts";
 
 const  {isDarkMode} = useUiLayout();
 const toast = useToast()
 const {theme, toggle: toggleTheme, set: setTheme} = useTheme()
 const wbStore = useSimpleWbStore()
-
+const props = defineProps<{
+  pod: PodInstance;
+  zone: PodZone;
+}>();
+console.log(props);
 /** Default style for anything drawn before the user touches the style bar. */
 const style = reactive<StyleState>({
   stroke: '#2563eb',
@@ -92,7 +97,7 @@ const connection = ref<TransportState>({
 })
 const fileInput = ref<HTMLInputElement | null>(null)
 
-const selfIdentity = ref(peerIdentity('pending'))
+const selfIdentity = ref({name: useUsersStore().me.name , color:'#22c55e'}) //ref(peerIdentity('pending'))
 let stopPresence: (() => void) | null = null
 
 const selectionCount = computed(() => selection.value.length)
@@ -104,7 +109,7 @@ const selectionCount = computed(() => selection.value.length)
 function onBoardReady(instance: Whiteboard): void {
   board.value = instance
   syncSupported.value = instance.channel.supported
-  selfIdentity.value = peerIdentity(instance.peerId)
+  selfIdentity.value = {name: useUsersStore().me.name , color:'#22c55e'} // peerIdentity(instance.peerId)
   instance.setTool(tool.value)
 
   instance.on('selection', (uids) => {
@@ -161,11 +166,17 @@ function onBoardReady(instance: Whiteboard): void {
       },
       {deep: true, immediate: true}
   )
+
+  instance.clearPeers=function (){
+    console.log(presence.peers)
+    presence.peers.clear()
+  }
 }
 
 /* ------------------------------------------------------------------ */
 /* Tool + style                                                        */
 /* ------------------------------------------------------------------ */
+
 
 function setTool(next: ToolId): void {
   tool.value = next
@@ -316,8 +327,8 @@ onBeforeUnmount(() => {
 
 <template>
   
-  <img src="/1.png"  id="my_img" style="display:none">
-  <div class="box">
+
+  <div class="box" id="simpleWb_box">
     <div class="boxHeader">
  
 

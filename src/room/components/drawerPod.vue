@@ -14,10 +14,10 @@ const open = ref(false)
   <USlideover
       v-model:open="useLayoutMStore().drawer"
       :side="localStore.isRtl ? 'right' : 'left'"
-      :ui="{ content: 'w-[500px] max-w-full' }"
+      :ui="{ content: 'w-[500px] max-w-full z-1' }"
   >
     <template #content>
-      <div class="h-full w-full max-w-full overflow-hidden">
+      <div class="h-full w-full max-w-full overflow-hidden ">
         <select-pod v-if="useLayoutMStore().mobilePod!=null" :pod="useLayoutMStore().mobilePod" zone="drawer" />
       </div>
     </template>

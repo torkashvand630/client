@@ -101,9 +101,12 @@ export function snapshotProps(obj: FabricObject): Record<string, unknown> {
   }
   //ggggg
   const o = obj as any
+  console.error(o)
   if(o.group) {
-    out['top'] = o.group.top + obj.top
-    out['left'] = o.group.left + obj.left
+    out['top'] = o.group.top + (obj.top *  o.group.scaleY)
+    out['left'] = o.group.left + (obj.left *  o.group.scaleX)
+    out['scaleX'] = o.group.scaleX * obj.scaleX
+    out['scaleY'] = o.group.scaleY  * obj.scaleY
   }
   console.log('snapshotProps: ' , out)
   return out

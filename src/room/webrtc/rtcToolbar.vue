@@ -70,7 +70,8 @@
         <UIcon name="solar:login-3-bold-duotone" class="size-7" style="rotate: -90deg" />
       </UButton></UTooltip>-->
       <UTooltip v-if="us.perm.screen && appData.screenShareSupport"
-                :text="t('desktop_sharing')"><UButton variant="ghost" :color="rtcStore.screenSenderId==us.me.id ? 'primary' : 'neutral'
+                :text="t('desktop_sharing')">
+        <UButton variant="ghost" :color="rtcStore.screenSenderId==us.me.id ? 'primary' : 'neutral'
                 " @click="screenShareClick" :style="(rtcStore.tmpDisableScreen ? 'pointer-events:none;' : 'pointer-events:all;') +'padding-bottom: 3px!important;' "  >
         <!--        <icon-screen/>-->
         <icon-screen3 />
