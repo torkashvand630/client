@@ -22,6 +22,7 @@ import fileService from "@/room/file/file/fileService.ts";
 import activity from "src/room/plugins/activity.ts";
 import diagram from "src/room/diagram/diagram.ts";
 import diagramFrame from "src/room/diagram/diagramFrame.ts";
+import {useNoteStore} from "@/room/note/noteStore.ts";
 
 const meet: {
   init(m: MeetStatus): any;
@@ -52,6 +53,7 @@ const meet: {
     if (m.DesktopStreamingDto) desktopStream.initModel(m.DesktopStreamingDto);
     if (m.DiagramModel ) diagram.initModel(m.DiagramModel);
     if (m.OfficeFileDto) officeFileService.setBaseDto(m.OfficeFileDto);
+    if(m.NoteMsg) useNoteStore().initData(m.NoteMsg)
     panelManager.parse(m.activePanel);
     panelManager.parseStage(m.ActiveStage);
     fileService.setFileList(m.fileList);

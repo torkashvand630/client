@@ -3782,6 +3782,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tiptap/extension-text-align@npm:^3.31.3":
+  version: 3.31.3
+  resolution: "@tiptap/extension-text-align@npm:3.31.3"
+  peerDependencies:
+    "@tiptap/core": 3.31.3
+  checksum: 10/71e2684e016a447ccd5c1c207ccc771dad084f2805ef4e39b1289690e328be191e24d9a82544812104c5db12ab059363fb3d5362cbab95a3de8356a047e36ccf
+  languageName: node
+  linkType: hard
+
 "@tiptap/extension-text@npm:3.30.1":
   version: 3.30.1
   resolution: "@tiptap/extension-text@npm:3.30.1"
@@ -7564,6 +7573,7 @@ __metadata:
     "@iconify-json/uil": "npm:^1.2.3"
     "@nuxt/ui": "npm:4.10.0"
     "@tailwindcss/vite": "npm:^4.3.1"
+    "@tiptap/extension-text-align": "npm:^3.31.3"
     "@tiptap/vue-3": "npm:^3.31.3"
     "@types/node": "npm:^24.9.1"
     "@vanilla-extract/vite-plugin": "npm:^5.1.3"
