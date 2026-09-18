@@ -18,6 +18,8 @@ import screenShare from "src/room/panelManager/screenShare.vue"
 import officePod from "src/room/file/office/officePod.vue"
 import playerPod from "src/room/player/playerPod.vue"
 import noteCom from "../note/noteCom.vue";
+// import simpleNote from "../note/simpleNote.vue";
+// import noteIndex from "../note/pages/noteIndex.vue";
 
 const props = defineProps<{
   pod: PodInstance;

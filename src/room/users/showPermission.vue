@@ -55,6 +55,10 @@ const t = useLocalStore().get;
         <USwitch disabled v-model="us.perm.diagram" style="font-size: 10px" />
         <span >{{ t('diagram') }}</span>
       </div>
+      <div class="permItem">
+        <USwitch disabled v-model="us.perm.notes" style="font-size: 10px" />
+        <span >{{ t('notes') }}</span>
+      </div>
     </div>
     </template>
 

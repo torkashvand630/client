@@ -10,9 +10,8 @@ import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 import panelManager from "@/room/panelManager/panelManager.ts";
 import {useUsersStore} from "@/room/users/usersStore.ts";
 import {useLocalStore} from "@/stores/localStore.ts";
+import type {DropdownMenuItem} from "@nuxt/ui";
 
-const User = piIcon('user');
-const Times = piIcon('times');
 
 const us = useUsersStore();
 const t = useLocalStore().get;
@@ -45,20 +44,19 @@ const buildMenu = () => {
     items.value.push(item)
   }*/
 
+  let list2 = []
+  let list = podsMenu.getMenu(props.pod, props.zone);
+  //if(list.length) list2.push(list);
+  list.forEach((item) => {
+    list2.push(item)
+  })
 
-  // const list = podsMenu.getMenu(props.pod, props.zone);
-  // list.forEach((item) => {
-  //   items.value.push(item)
-  // })
+
 
 
   if (zone != "main") {
-
-
-
-
     if (pod.inMainStage && us.me.role) {
-     let item = {
+     let item: DropdownMenuItem = {
         label: t("select as main stage"),
         icon: 'lucide:chess-queen',
         color: 'warning',
@@ -67,7 +65,7 @@ const buildMenu = () => {
           //layout.setMainPod(pod)
         }
       };
-      items.value.push(item)
+      list2.push(item)
     }
 
     if (zone === "stage" && ls.width>1000 ) {
@@ -79,7 +77,7 @@ const buildMenu = () => {
           ls.addPod(pod.type, 'side')
         }
       }
-      items.value.push(item)
+      list2.push(item)
     }
     if (zone === "side") {
       let item: LegacyMenuItem = {
@@ -90,7 +88,7 @@ const buildMenu = () => {
           ls.addPod(pod.type, 'stage')
         }
       }
-      items.value.push(item)
+      list2.push(item)
     }
 
     let item: LegacyMenuItem  = {
@@ -105,15 +103,18 @@ const buildMenu = () => {
         } else ls.closePod(props.pod.type)
       }
     }
-    items.value.push(item)
-
+    list2.push(item)
+    items.value = list2
   }
+
+  console.log(items);
 }
 
 </script>
 
 <template>
   <UDropdownMenu
+      arrow
        v-if="props.zone!='main'"
       :items="menuItems"
       :modal="false"
@@ -122,7 +123,7 @@ const buildMenu = () => {
 
   >
     <template #content-top>
-      <div class="p-3 pb-0 text-xs text-dimmed">add to stage for all users</div>
+      <div class="p-3 pb-0 text-xs text-dimmed"> </div>
     </template>
 
     <UButton type="button" icon="solar:menu-dots-bold" color="neutral" variant="ghost" size="sm" class="small-btn"/>

@@ -1,5 +1,7 @@
 import type {PodInstance, PodZone} from "@/room/types/pod.ts";
-import { piIcon } from "@/ui/icons";
+import {piIcon} from "@/ui/icons";
+import {useChatStore} from "@/room/chat/chatStore.ts";
+
 
 const User = piIcon('user');
 const CreditCard = piIcon('credit-card');
@@ -18,21 +20,27 @@ const podsMenu ={
         }
     },
     user(){
+        return []
+    },
+    chat(){
         let list =[]
         list=[
 
-            {separator: true},
             {
-                label: 'Notifications',
-                items: [
-                    {label: 'Enable notifications', icon: Blank},
+                label: useChatStore().timestampsVisible ? 'hide timestamp' : 'show timestamp',
+                icon: 'lucide:alarm-clock',
+                // color: 'warning',
+                command: () => {
+                    useChatStore().timestampsVisible = !useChatStore().timestampsVisible
 
-                ]
+                    //layout.setMainPod(pod)
+                }
+
             }
-            ]
+        ]
         return list
     },
-    chat(){
+    chat2(){
         let list =[]
         list=[
 

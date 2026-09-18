@@ -22,7 +22,7 @@ import signalHelper from "src/room/plugins/signalHelper.ts";
 import { create, fromBinary, toBinary, toJson , fromJson} from "@bufbuild/protobuf";
 import diagram from "src/room/diagram/diagram.ts";
 import simpleWb from "@/room/simpleWb/simpleWb.ts";
-import {useNoteStore} from "@/room/note/noteStore.ts";
+import {useSimpleNoteStore} from "@/room/note/simpleNpteStore.ts";
 
 
 
@@ -168,7 +168,7 @@ const hub: {
         simpleWb.parse(m.message.value);
         break;
       case 'NoteMsg':
-        useNoteStore().parse(m.message.value);
+        useSimpleNoteStore().parse(m.message.value);
         break;
       default:
         console.error('message case not found : ' + m.message);

@@ -78,7 +78,7 @@ export const podRegistry: Record<PodType, PodMeta> = {
         inDrawer: true,
         inMainStage: true,
         enable: true,
-        showInMenu: false,
+        showInMenu: true,
     },
     notes: {
         type: 'notes',

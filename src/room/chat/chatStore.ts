@@ -15,7 +15,7 @@ export const useChatStore = defineStore('chat', {
       replyText: '',
       scrollAreaRef: {},
       tab: 'reply',
-      timestampsVisible:true,
+      timestampsVisible: false,
       //chatList: { [key: string]: Chat } | null
       isPrivate:false,
       toUserId: '' as string,
@@ -28,8 +28,9 @@ export const useChatStore = defineStore('chat', {
       newChatId: '',
       activeChanel:'public',
       chanelList:new Map() as Map<string, string>,
-      reactionList:new Map() as Map<string,Map<number , number>>
+      reactionList:new Map() as Map<string,Map<number , number>>,
      // activeChats: new Map() as Map<string, Chat>,
+
     };
   },
   getters: {

@@ -449,6 +449,7 @@ const translate = {
     },
 
     fa: {
+        notes:'ویرایشگر متن',
         'show in drawer':'اضافه به پنل موبایل',
         'add in left panel':'اضافه به پنل سمت راست',
         'add in right panel':'اضافه به پنل سمت چپ',

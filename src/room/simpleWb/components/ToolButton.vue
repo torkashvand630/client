@@ -39,9 +39,8 @@ const tooltip = () => {
   <UTooltip :text="tooltip()" :delay-duration="400" :content="{ side: 'bottom' }">
     <UButton
       type="button"
-      color="neutral"
-      variant="ghost"
-      square
+      :color="active ? 'primary' :  'neutral'"
+      :variant="active ? 'soft' : 'ghost'"
       class="tool-button"
       :class="{ 'is-active': active }"
       :disabled="disabled"
@@ -63,10 +62,10 @@ const tooltip = () => {
   height: 24px;
   flex: 0 0 auto;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--app-text-muted);
+  border: 0px solid transparent;
+  border-radius: 4px;
+ /* background: transparent;*/
+ /* color: var(--app-text-muted);*/
   cursor: pointer;
   transition:
     background-color 120ms ease,
@@ -81,11 +80,11 @@ const tooltip = () => {
   color: var(--app-text);
 }
 
-.tool-button.is-active {
+/*.tool-button.is-active {
   background: color-mix(in srgb, var(--app-accent) 14%, transparent);
   border-color: color-mix(in srgb, var(--app-accent) 40%, transparent);
   color: var(--app-accent);
-}
+}*/
 
 .tool-button:disabled {
   opacity: 0.38;
