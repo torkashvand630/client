@@ -65,6 +65,7 @@ const translate = {
         },
     },
     en: {
+        webLinks:'web links',
         notes:'notes',
         'show in drawer':'show in drawer',
         'add in left panel':'add in left panel',
@@ -449,6 +450,7 @@ const translate = {
     },
 
     fa: {
+        webLinks:'web links',
         notes:'ویرایشگر متن',
         'show in drawer':'اضافه به پنل موبایل',
         'add in left panel':'اضافه به پنل سمت راست',

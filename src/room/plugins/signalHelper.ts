@@ -20,7 +20,7 @@ const signalHelper = {
         message:{
             value : value,
             //@ts-ignore
-            case:  m_case ,
+            case:   m_case ,
         }
     })
    return  this.send(messQ2)

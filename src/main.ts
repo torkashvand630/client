@@ -3,6 +3,7 @@ import "./assets/styles/main.css";
 import "./assets/styles/css.css";
 import "./assets/styles/dash.css";
 import "./assets/main.css";
+import "./room/weblink/main.css"
 // import "./assets/styles/affinestyle.css";
 import { createApp } from "vue";
 import { createPinia } from 'pinia'

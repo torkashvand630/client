@@ -68,7 +68,7 @@ export const podRegistry: Record<PodType, PodMeta> = {
     },
     links: {
         type: 'links',
-        label: 'Web Links',
+        label: 'webLinks',
         icon: Link,
         accent: 'text-cyan-400',
         ring: 'ring-cyan-400/30',
