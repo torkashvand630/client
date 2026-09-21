@@ -29,7 +29,7 @@ const toast = useToast()
 const SELF_ID = computed(() => store.selfId)
 
 function onError(e: unknown) {
-  toast.add({ title: (e as Error).message || 'Request failed', color: 'error', icon: 'i-lucide-alert-triangle' })
+  toast.add({ title: (e as Error).message || t('qaRequestFailed'), color: 'error', icon: 'i-lucide-alert-triangle' })
 }
 
 // Moderator view mirrors the local user's permissions
@@ -41,20 +41,20 @@ watch(
 
 const filterTabs = computed(() => {
   const base = [
-    { label: `All (${store.counts.all})`, value: 'all' },
-    { label: `Open (${store.counts.open})`, value: 'open' },
-    { label: `Answered (${store.counts.answered})`, value: 'answered' },
-    { label: `Mine (${store.counts.mine})`, value: 'mine' }
+    { label: `${t('qaAll')} (${store.counts.all})`, value: 'all' },
+    { label: `${t('qaOpen')} (${store.counts.open})`, value: 'open' },
+    { label: `${t('qaAnswered')} (${store.counts.answered})`, value: 'answered' },
+    { label: `${t('qaMine')} (${store.counts.mine})`, value: 'mine' }
   ]
-  if (room.canModerate) base.splice(3, 0, { label: `Dismissed (${store.counts.dismissed})`, value: 'dismissed' })
+  if (room.canModerate) base.splice(3, 0, { label: `${t('qaDismissed')} (${store.counts.dismissed})`, value: 'dismissed' })
   return base
 })
 
-const sortItems = [
-  { label: 'Top voted', value: 'top' },
-  { label: 'Newest', value: 'newest' },
-  { label: 'Oldest', value: 'oldest' }
-]
+const sortItems = computed(() => [
+  { label: t('qaTopVoted'), value: 'top' },
+  { label: t('qaNewest'), value: 'newest' },
+  { label: t('qaOldest'), value: 'oldest' }
+])
 
 // ---------- Ask ----------
 const newQuestion = ref('')
@@ -62,7 +62,7 @@ async function ask() {
   try {
     await store.ask(newQuestion.value)
     newQuestion.value = ''
-    toast.add({ title: 'Question submitted', icon: 'i-lucide-send', color: 'success' })
+    toast.add({ title: t('qaQuestionSubmitted'), icon: 'i-lucide-send', color: 'success' })
   } catch (e) {
     onError(e)
   }
@@ -82,7 +82,7 @@ async function submitAnswer() {
   try {
     await store.answer(answeringId.value, answerText.value, answerPrivate.value)
     answeringId.value = null
-    toast.add({ title: 'Answer posted', icon: 'i-lucide-check', color: 'success' })
+    toast.add({ title: t('qaAnswerPosted'), icon: 'i-lucide-check', color: 'success' })
   } catch (e) {
     onError(e)
   }
@@ -96,9 +96,9 @@ function menuFor(q: Question): DropdownMenuItem[][] {
   const items: DropdownMenuItem[][] = []
   if (room.canModerate) {
     const mod: DropdownMenuItem[] = [
-      { label: 'Answer', icon: 'i-lucide-reply', onSelect: () => startAnswer(q) },
+      { label: t('answer'), icon: 'i-lucide-reply', onSelect: () => startAnswer(q) },
       {
-        label: 'Assign to',
+        label: t('qaAssignTo'),
         icon: 'i-lucide-user-check',
         children: [
           ...presenters.value.map((p) => ({
@@ -107,27 +107,27 @@ function menuFor(q: Question): DropdownMenuItem[][] {
             checked: q.assignedTo === p.name,
             onSelect: () => store.assign(q.id, q.assignedTo === p.name ? undefined : p.name)
           })),
-          { label: 'Unassign', icon: 'i-lucide-user-minus', onSelect: () => store.assign(q.id, undefined) }
+          { label: t('qaUnassign'), icon: 'i-lucide-user-minus', onSelect: () => store.assign(q.id, undefined) }
         ]
       }
     ]
-    if (q.status !== QuestionStatus.OPEN) mod.push({ label: 'Reopen', icon: 'i-lucide-rotate-ccw', onSelect: () => store.setStatus(q.id, QuestionStatus.OPEN) })
-    if (q.status !== QuestionStatus.ANSWERED && q.answers.length) mod.push({ label: 'Mark answered', icon: 'i-lucide-check', onSelect: () => store.setStatus(q.id, QuestionStatus.ANSWERED) })
-    if (q.status !== QuestionStatus.DISMISSED) mod.push({ label: 'Dismiss', icon: 'i-lucide-eye-off', onSelect: () => store.setStatus(q.id, QuestionStatus.DISMISSED) })
+    if (q.status !== QuestionStatus.OPEN) mod.push({ label: t('qaReopen'), icon: 'i-lucide-rotate-ccw', onSelect: () => store.setStatus(q.id, QuestionStatus.OPEN) })
+    if (q.status !== QuestionStatus.ANSWERED && q.answers.length) mod.push({ label: t('qaMarkAnswered'), icon: 'i-lucide-check', onSelect: () => store.setStatus(q.id, QuestionStatus.ANSWERED) })
+    if (q.status !== QuestionStatus.DISMISSED) mod.push({ label: t('qaDismiss'), icon: 'i-lucide-eye-off', onSelect: () => store.setStatus(q.id, QuestionStatus.DISMISSED) })
     items.push(mod)
-    items.push([{ label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => store.remove(q.id) }])
+    items.push([{ label: t('delete'), icon: 'i-lucide-trash-2', color: 'error', onSelect: () => store.remove(q.id) }])
   } else if (q.askedById === SELF_ID.value && q.status === QuestionStatus.OPEN) {
-    items.push([{ label: 'Withdraw question', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => store.remove(q.id) }])
+    items.push([{ label: t('qaWithdrawQuestion'), icon: 'i-lucide-trash-2', color: 'error', onSelect: () => store.remove(q.id) }])
   }
   return items
 }
 
 function statusBadge(q: Question) {
   return q.status === QuestionStatus.ANSWERED
-    ? { color: 'success' as const, label: 'Answered', icon: 'i-lucide-check' }
+    ? { color: 'success' as const, label: t('qaAnswered'), icon: 'i-lucide-check' }
     : q.status === QuestionStatus.DISMISSED
-      ? { color: 'neutral' as const, label: 'Dismissed', icon: 'i-lucide-eye-off' }
-      : { color: 'primary' as const, label: 'Open', icon: 'i-lucide-message-circle' }
+      ? { color: 'neutral' as const, label: t('qaDismissed'), icon: 'i-lucide-eye-off' }
+      : { color: 'primary' as const, label: t('qaOpen'), icon: 'i-lucide-message-circle' }
 }
 
 function avatarColor(id: string) {
@@ -165,7 +165,7 @@ function avatarColor(id: string) {
     <div class="flex-1 min-h-0 overflow-y-auto pod-scroll p-2 space-y-2">
       <div v-if="store.visible.length === 0" class="py-10 text-center text-sm text-neutral-500">
         <UIcon name="i-lucide-message-circle-question" class="size-8 mx-auto mb-2 opacity-40" />
-        No questions here.
+        {{ t('qaNoQuestions') }}
       </div>
 
       <article
@@ -191,7 +191,7 @@ function avatarColor(id: string) {
                 : 'border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-primary/50 hover:text-primary'
             "
             :aria-pressed="q.upvotes.includes(SELF_ID)"
-            aria-label="Upvote question"
+            :aria-label="t('qaUpvoteQuestion')"
             :disabled="q.status === QuestionStatus.DISMISSED"
             @click="store.toggleUpvote(q.id)"
           >
@@ -216,31 +216,31 @@ function avatarColor(id: string) {
                 <UIcon name="i-lucide-corner-down-right" class="size-3" />
                 <b class="text-neutral-700 dark:text-neutral-300">{{ a.answeredBy }}</b>
                 · {{ formatRelativeBig(a.answeredAt) }}
-                <UBadge v-if="a.privateToAsker" color="neutral" variant="outline" size="xs" icon="i-lucide-lock">Private</UBadge>
+                <UBadge v-if="a.privateToAsker" color="neutral" variant="outline" size="xs" icon="i-lucide-lock">{{ t('qaPrivate') }}</UBadge>
               </p>
               <p class="text-sm">{{ a.text }}</p>
             </div>
 
             <!-- Inline answer composer -->
             <form v-if="answeringId === q.id" class="mt-2 space-y-2" @submit.prevent="submitAnswer">
-              <UTextarea v-model="answerText" :rows="2" autofocus placeholder="Type your answer…" class="w-full" />
+              <UTextarea v-model="answerText" :rows="2" autofocus :placeholder="t('qaAnswerPlaceholder')" class="w-full" />
               <div class="flex flex-wrap items-center gap-2">
-                <UCheckbox v-model="answerPrivate" label="Reply privately" size="sm" />
+                <UCheckbox v-model="answerPrivate" :label="t('qaReplyPrivately')" size="sm" />
                 <div class="flex-1" />
-                <UButton size="xs" color="neutral" variant="ghost" label="Cancel" @click="answeringId = null" />
-                <UButton size="xs" type="submit" label="Post answer" icon="i-lucide-send" :disabled="!answerText.trim()" />
+                <UButton size="xs" color="neutral" variant="ghost" :label="t('cancel')" @click="answeringId = null" />
+                <UButton size="xs" type="submit" :label="t('qaPostAnswer')" icon="i-lucide-send" :disabled="!answerText.trim()" />
               </div>
             </form>
 
             <!-- Moderator quick actions -->
             <div v-else-if="room.canModerate && q.status === QuestionStatus.OPEN" class="mt-2 flex flex-wrap gap-1">
-              <UButton size="xs" variant="soft" icon="i-lucide-reply" label="Answer" @click="startAnswer(q)" />
-              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-eye-off" label="Dismiss" @click="store.setStatus(q.id, QuestionStatus.DISMISSED)" />
+              <UButton size="xs" variant="soft" icon="i-lucide-reply" :label="t('answer')" @click="startAnswer(q)" />
+              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-eye-off" :label="t('qaDismiss')" @click="store.setStatus(q.id, QuestionStatus.DISMISSED)" />
             </div>
           </div>
 
           <UDropdownMenu v-if="menuFor(q).length" :items="menuFor(q)" :content="{ align: 'end' }">
-            <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-more-horizontal" aria-label="Question options" />
+            <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-more-horizontal" :aria-label="t('qaQuestionOptions')" />
           </UDropdownMenu>
         </div>
       </article>
@@ -254,11 +254,11 @@ function avatarColor(id: string) {
           :rows="1"
           autoresize
           :maxrows="4"
-          placeholder="Ask a question…"
+          :placeholder="t('qaAskPlaceholder')"
           class="flex-1"
           @keydown.enter.exact.prevent="ask"
         />
-        <UButton type="submit" icon="i-lucide-send" aria-label="Submit question" :disabled="!newQuestion.trim()" />
+        <UButton type="submit" icon="i-lucide-send" :aria-label="t('qaSubmitQuestion')" :disabled="!newQuestion.trim()" />
       </form>
 <!--      <p v-if="room.canModerate && store.counts.answered" class="mt-1 text-right">-->
 <!--        <UButton size="xs" variant="link" color="neutral" label="Clear answered" @click="store.clearAnswered()" />-->

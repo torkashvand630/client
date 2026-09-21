@@ -24,12 +24,12 @@ console.log(props);
 const us = useUsersStore();
 const t = useLocalStore().get;
 
-const sortItems = [
-  { label: 'Newest first', value: 'newest' },
-  { label: 'Oldest first', value: 'oldest' },
-  { label: 'Title A–Z', value: 'title' },
-  { label: 'Most clicked', value: 'popular' }
-]
+const sortItems = computed(() => [
+  { label: t('lnkNewestFirst'), value: 'newest' },
+  { label: t('lnkOldestFirst'), value: 'oldest' },
+  { label: t('lnkTitleAz'), value: 'title' },
+  { label: t('lnkMostClicked'), value: 'popular' }
+])
 
 // ---------- Add / edit dialog ----------
 const dialogOpen = ref(false)
@@ -60,10 +60,10 @@ async function submit() {
   try {
     if (editingId.value) {
       await store.update(editingId.value, { ...form })
-      toast.add({ title: 'Link updated', icon: 'i-lucide-check', color: 'success' })
+      toast.add({ title: t('lnkUpdated'), icon: 'i-lucide-check', color: 'success' })
     } else {
       const l = await store.add({ ...form })
-      toast.add({ title: 'Link shared', description: l.title, icon: 'i-lucide-link', color: 'success' })
+      toast.add({ title: t('lnkShared'), description: l.title, icon: 'i-lucide-link', color: 'success' })
     }
     dialogOpen.value = false
   } catch (e) {
@@ -74,34 +74,34 @@ async function submit() {
 async function copy(url: string) {
   try {
     await navigator.clipboard.writeText(url)
-    toast.add({ title: 'Copied to clipboard', icon: 'i-lucide-clipboard-check' })
+    toast.add({ title: t('lnkCopied'), icon: 'i-lucide-clipboard-check' })
   } catch {
-    toast.add({ title: 'Could not copy', color: 'error' })
+    toast.add({ title: t('lnkCouldNotCopy'), color: 'error' })
   }
 }
 
 function menuFor(link: WebLink): DropdownMenuItem[][] {
   const items: DropdownMenuItem[][] = [
     [
-      { label: 'Open in new tab', icon: 'i-lucide-external-link', onSelect: () => store.open(link.id) },
-      { label: 'Copy URL', icon: 'i-lucide-copy', onSelect: () => copy(link.url) }
+      { label: t('lnkOpenInNewTab'), icon: 'i-lucide-external-link', onSelect: () => store.open(link.id) },
+      { label: t('lnkCopyUrl'), icon: 'i-lucide-copy', onSelect: () => copy(link.url) }
     ]
   ]
   if (useUsersStore().me.role) {
     items.push([
       {
-        label: store.broadcastedId === link.id ? 'Stop browsing everyone' : 'Browse everyone to link',
+        label: store.broadcastedId === link.id ? t('lnkStopBrowsing') : t('lnkBrowseEveryone'),
         icon: 'i-lucide-radio',
         onSelect: () => store.broadcast(link.id)
       },
-      { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => openEdit(link) },
+      { label: t('edit'), icon: 'i-lucide-pencil', onSelect: () => openEdit(link) },
       {
-        label: 'Delete',
+        label: t('delete'),
         icon: 'i-lucide-trash-2',
         color: 'error',
         onSelect: () => {
           store.remove(link.id)
-          toast.add({ title: 'Link removed', icon: 'i-lucide-trash-2', color: 'neutral' })
+          toast.add({ title: t('lnkRemoved'), icon: 'i-lucide-trash-2', color: 'neutral' })
         }
       }
     ])
@@ -122,9 +122,9 @@ const list = computed(() => store.sorted)
   <div class="flex-1 min-h-0 flex flex-col">
     <!-- Toolbar -->
     <div class="shrink-0 p-2 flex items-center gap-2 border-b border-neutral-100 dark:border-neutral-800">
-      <UInput v-model="store.search" icon="i-lucide-search" placeholder="Search links" size="sm" class="flex-1 min-w-0" />
+      <UInput v-model="store.search" icon="i-lucide-search" :placeholder="t('lnkSearch')" size="sm" class="flex-1 min-w-0" />
       <USelect v-model="store.sort" :items="sortItems" size="sm" class="w-30 max-sm:hidden  sm:flex  " />
-      <UButton v-if="us.me.role" size="sm" icon="i-lucide-plus" label="Add" @click="openAdd" />
+      <UButton v-if="us.me.role" size="sm" icon="i-lucide-plus" :label="t('lnkAdd')" @click="openAdd" />
     </div>
 
     <!-- Broadcast banner -->
@@ -134,17 +134,17 @@ const list = computed(() => store.sorted)
     >
       <UIcon name="i-lucide-radio" class="size-4 text-primary animate-pulse" />
       <span class="flex-1 min-w-0 truncate">
-        Host is browsing everyone to <b>{{ store.broadcasted.title }}</b>
+        {{ t('lnkBroadcastBanner') }} <b>{{ store.broadcasted.title }}</b>
       </span>
-      <UButton size="xs" label="Open" variant="soft" @click="store.open(store.broadcasted.id)" />
-      <UButton v-if="us.me.role" size="xs" color="neutral" variant="ghost" icon="i-lucide-x" aria-label="Stop broadcast" @click="store.broadcast(null)" />
+      <UButton size="xs" :label="t('lnkOpen')" variant="soft" @click="store.open(store.broadcasted.id)" />
+      <UButton v-if="us.me.role" size="xs" color="neutral" variant="ghost" icon="i-lucide-x" :aria-label="t('lnkStopBroadcast')" @click="store.broadcast(null)" />
     </div>
 
     <!-- List -->
     <div class="flex-1 min-h-0 overflow-y-auto pod-scroll p-2 space-y-2">
       <div v-if="list.length === 0" class="py-10 text-center text-sm text-neutral-500">
         <UIcon name="i-lucide-link-2-off" class="size-8 mx-auto mb-2 opacity-50" />
-        No links yet.
+        {{ t('lnkNoLinks') }}
       </div>
 
       <article
@@ -178,11 +178,11 @@ const list = computed(() => store.sorted)
             </p>
           </div>
           <div class="flex items-center gap-0.5 shrink-0">
-            <UTooltip text="Open">
-              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-external-link" aria-label="Open link" @click="store.open(link.id)" />
+            <UTooltip :text="t('lnkOpen')">
+              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-external-link" :aria-label="t('lnkOpenLink')" @click="store.open(link.id)" />
             </UTooltip>
             <UDropdownMenu :items="menuFor(link)" :content="{ align: 'end' }">
-              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-more-horizontal" aria-label="Link options" />
+              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-more-horizontal" :aria-label="t('lnkLinkOptions')" />
             </UDropdownMenu>
           </div>
         </div>
@@ -190,24 +190,24 @@ const list = computed(() => store.sorted)
     </div>
 
     <!-- Add / Edit modal -->
-    <UModal v-model:open="dialogOpen" :title="editingId ? 'Edit link' : 'Share a web link'" description="Attendees will see this link in the pod.">
+    <UModal v-model:open="dialogOpen" :title="editingId ? t('lnkEditLink') : t('lnkShareWebLink')" :description="t('lnkDialogDesc')">
       <template #body>
         <form id="link-form" class="space-y-4" @submit.prevent="submit">
-          <UFormField label="URL" required :error="formError || undefined">
+          <UFormField :label="t('lnkUrl')" required :error="formError || undefined">
             <UInput v-model="form.url" icon="i-lucide-link" placeholder="https://example.com" class="w-full" autofocus />
           </UFormField>
-          <UFormField label="Title" help="Defaults to the URL when left blank">
-            <UInput v-model="form.title" placeholder="Readable title" class="w-full" />
+          <UFormField :label="t('lnkTitle')" :help="t('lnkTitleHelp')">
+            <UInput v-model="form.title" :placeholder="t('lnkTitlePlaceholder')" class="w-full" />
           </UFormField>
-          <UFormField label="Description">
-            <UTextarea v-model="form.description" :rows="2" placeholder="Optional context" class="w-full" />
+          <UFormField :label="t('lnkDescription')">
+            <UTextarea v-model="form.description" :rows="2" :placeholder="t('lnkDescriptionPlaceholder')" class="w-full" />
           </UFormField>
         </form>
       </template>
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
-          <UButton color="neutral" variant="ghost" label="Cancel" @click="dialogOpen = false" />
-          <UButton form="link-form" type="submit" :label="editingId ? 'Save' : 'Share link'" icon="i-lucide-check" :disabled="!form.url.trim()" />
+          <UButton color="neutral" variant="ghost" :label="t('cancel')" @click="dialogOpen = false" />
+          <UButton form="link-form" type="submit" :label="editingId ? t('save') : t('lnkShareLink')" icon="i-lucide-check" :disabled="!form.url.trim()" />
         </div>
       </template>
     </UModal>
