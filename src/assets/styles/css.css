@@ -212,7 +212,7 @@ affine-edgeless-zoom-toolbar-widget{
 }
 .small-btn{
     margin: 0 !important;
-    padding: 4 !important;
+    padding: 4px !important;
     height: 26px !important;
 }
 div.autoscroll {
@@ -220,6 +220,7 @@ div.autoscroll {
     /*margin-inline-end: 0px;*/
     width:calc(100% + 10px) ;
     /*padding-inline-end: 10px;*/
+    height:100%;
 }
 
 div.autoscroll:hover {

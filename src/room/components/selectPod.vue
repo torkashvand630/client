@@ -19,6 +19,7 @@ import officePod from "src/room/file/office/officePod.vue"
 import playerPod from "src/room/player/playerPod.vue"
 import noteCom from "../note/noteCom.vue";
 import LinksPod from "../weblink/LinksPod.vue";
+import QaPod from "../weblink/QaPod.vue";
 // import simpleNote from "../note/simpleNote.vue";
 // import noteIndex from "../note/pages/noteIndex.vue";
 
@@ -37,7 +38,7 @@ const podComponents: Record<PodType, Component> = {
   links: LinksPod,
   notes: noteCom,
   poll: quiz,
-  qa: EmptyPodPanel,
+  qa: QaPod,
   chat: chat,
   attendees: users,
   officeFile: officeFile,

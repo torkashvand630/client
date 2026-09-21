@@ -120,7 +120,7 @@ export const podRegistry: Record<PodType, PodMeta> = {
         inDrawer: true,
         inMainStage: true,
         enable: true,
-        showInMenu: false,
+        showInMenu: true,
     },
     chat: {
         type: 'chat',

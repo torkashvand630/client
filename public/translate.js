@@ -65,6 +65,7 @@ const translate = {
         },
     },
     en: {
+        'Q & A':'Q & A',
         webLinks:'web links',
         notes:'notes',
         'show in drawer':'show in drawer',
@@ -450,6 +451,7 @@ const translate = {
     },
 
     fa: {
+        'Q & A':'Q & A',
         webLinks:'web links',
         notes:'ویرایشگر متن',
         'show in drawer':'اضافه به پنل موبایل',

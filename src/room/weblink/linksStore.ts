@@ -125,13 +125,8 @@ export const useLinksStore = defineStore(
         signalHelper.sendMessage('WebLinkMessage' , cm)
         return d
 
-      const created = await realtime.rpc(
-        'links.add',
-        AddLinkRequestSchema,
-        { title: input.title.trim(), url, description: input.description?.trim() ?? '' },
-        WebLinkSchema
-      )
-      return linkFromPb(created)
+
+
     }
 
     async function update(id: string, patch: { title?: string; url?: string; description?: string }) {

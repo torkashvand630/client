@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
-import { useLinksStore } from './links'
-import { useRoomStore } from './room'
+import { useLinksStore } from './linksStore'
+
 import {formatRelative, formatRelativeBig, hostnameOf} from './utils'
 //import type { WebLink } from './types'
 import type {WebLink } from 'src/model/webLink_pb.ts' // './types'
@@ -13,7 +13,7 @@ import {useLocalStore} from "@/stores/localStore.ts";
 import PodMenu from "@/room/components/podMenu.vue";
 
 const store = useLinksStore()
-const room = useRoomStore()
+
 const toast = useToast()
 const props = defineProps<{
   pod: PodInstance;
@@ -87,7 +87,7 @@ function menuFor(link: WebLink): DropdownMenuItem[][] {
       { label: 'Copy URL', icon: 'i-lucide-copy', onSelect: () => copy(link.url) }
     ]
   ]
-  if (room.canModerate) {
+  if (useUsersStore().me.role) {
     items.push([
       {
         label: store.broadcastedId === link.id ? 'Stop browsing everyone' : 'Browse everyone to link',
@@ -124,7 +124,7 @@ const list = computed(() => store.sorted)
     <div class="shrink-0 p-2 flex items-center gap-2 border-b border-neutral-100 dark:border-neutral-800">
       <UInput v-model="store.search" icon="i-lucide-search" placeholder="Search links" size="sm" class="flex-1 min-w-0" />
       <USelect v-model="store.sort" :items="sortItems" size="sm" class="w-30 max-sm:hidden  sm:flex  " />
-      <UButton v-if="room.canModerate" size="sm" icon="i-lucide-plus" label="Add" @click="openAdd" />
+      <UButton v-if="us.me.role" size="sm" icon="i-lucide-plus" label="Add" @click="openAdd" />
     </div>
 
     <!-- Broadcast banner -->
@@ -137,7 +137,7 @@ const list = computed(() => store.sorted)
         Host is browsing everyone to <b>{{ store.broadcasted.title }}</b>
       </span>
       <UButton size="xs" label="Open" variant="soft" @click="store.open(store.broadcasted.id)" />
-      <UButton v-if="room.canModerate" size="xs" color="neutral" variant="ghost" icon="i-lucide-x" aria-label="Stop broadcast" @click="store.broadcast(null)" />
+      <UButton v-if="us.me.role" size="xs" color="neutral" variant="ghost" icon="i-lucide-x" aria-label="Stop broadcast" @click="store.broadcast(null)" />
     </div>
 
     <!-- List -->

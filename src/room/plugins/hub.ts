@@ -24,6 +24,7 @@ import diagram from "src/room/diagram/diagram.ts";
 import simpleWb from "@/room/simpleWb/simpleWb.ts";
 import {useSimpleNoteStore} from "@/room/note/simpleNpteStore.ts";
 import linkService from "@/room/weblink/linkService.ts";
+import qaService from "@/room/weblink/qaService.ts";
 
 
 
@@ -173,6 +174,9 @@ const hub: {
         break;
       case 'WebLinkMessage':
         linkService.parse(m.message.value);
+        break;
+      case 'QaPodMessage':
+        qaService.parse(m.message.value);
         break;
       default:
         console.error('message case not found : ' + m.message);

@@ -1,6 +1,6 @@
 import {NoteMessageType} from "@/model/model_pb.ts";
 import {type WebLinkDto, type WebLinkMessage, WebLinkMessageType} from "@/model/webLink_pb.ts";
-import {useLinksStore} from "@/room/weblink/links.ts";
+import {useLinksStore} from "@/room/weblink/linksStore";
 
 const linkService = {
 

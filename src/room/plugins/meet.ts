@@ -25,6 +25,7 @@ import diagramFrame from "src/room/diagram/diagramFrame.ts";
 
 import {useSimpleNoteStore} from "@/room/note/simpleNpteStore.ts";
 import linkService from "@/room/weblink/linkService.ts";
+import qaService from "@/room/weblink/qaService.ts";
 
 const meet: {
   init(m: MeetStatus): any;
@@ -57,6 +58,7 @@ const meet: {
     if (m.OfficeFileDto) officeFileService.setBaseDto(m.OfficeFileDto);
     if(m.NoteMsg) useSimpleNoteStore().initData(m.NoteMsg)
     if(m.WebLinkDto) linkService.initData(m.WebLinkDto);
+    if(m.QaPodDto) qaService.initData(m.QaPodDto);
     panelManager.parse(m.activePanel);
     panelManager.parseStage(m.ActiveStage);
     fileService.setFileList(m.fileList);
