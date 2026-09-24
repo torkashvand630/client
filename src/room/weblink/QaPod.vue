@@ -94,10 +94,17 @@ const presenters = computed(() =>
 
 function menuFor(q: Question): DropdownMenuItem[][] {
   const items: DropdownMenuItem[][] = []
-  if (room.canModerate) {
+  if (us.perm.qaAnswer) {
     const mod: DropdownMenuItem[] = [
-      { label: t('answer'), icon: 'i-lucide-reply', onSelect: () => startAnswer(q) },
-      {
+      {label: t('answer'), icon: 'i-lucide-reply', onSelect: () => startAnswer(q)},
+    ]
+    items.push(mod)
+  }
+
+  if (us.perm.qaQuestion) {
+    const mod: DropdownMenuItem[] = [
+      // { label: t('answer'), icon: 'i-lucide-reply', onSelect: () => startAnswer(q) },
+      /*{
         label: t('qaAssignTo'),
         icon: 'i-lucide-user-check',
         children: [
@@ -109,7 +116,7 @@ function menuFor(q: Question): DropdownMenuItem[][] {
           })),
           { label: t('qaUnassign'), icon: 'i-lucide-user-minus', onSelect: () => store.assign(q.id, undefined) }
         ]
-      }
+      }*/
     ]
     if (q.status !== QuestionStatus.OPEN) mod.push({ label: t('qaReopen'), icon: 'i-lucide-rotate-ccw', onSelect: () => store.setStatus(q.id, QuestionStatus.OPEN) })
     if (q.status !== QuestionStatus.ANSWERED && q.answers.length) mod.push({ label: t('qaMarkAnswered'), icon: 'i-lucide-check', onSelect: () => store.setStatus(q.id, QuestionStatus.ANSWERED) })
@@ -233,9 +240,9 @@ function avatarColor(id: string) {
             </form>
 
             <!-- Moderator quick actions -->
-            <div v-else-if="room.canModerate && q.status === QuestionStatus.OPEN" class="mt-2 flex flex-wrap gap-1">
-              <UButton size="xs" variant="soft" icon="i-lucide-reply" :label="t('answer')" @click="startAnswer(q)" />
-              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-eye-off" :label="t('qaDismiss')" @click="store.setStatus(q.id, QuestionStatus.DISMISSED)" />
+            <div v-else-if="q.status === QuestionStatus.OPEN" class="mt-2 flex flex-wrap gap-1">
+              <UButton v-if="us.perm.qaAnswer" size="xs" variant="soft" icon="i-lucide-reply" :label="t('answer')" @click="startAnswer(q)" />
+              <UButton v-if="us.perm.qaQuestion" size="xs" color="neutral" variant="ghost" icon="i-lucide-eye-off" :label="t('qaDismiss')" @click="store.setStatus(q.id, QuestionStatus.DISMISSED)" />
             </div>
           </div>
 
@@ -247,7 +254,7 @@ function avatarColor(id: string) {
     </div>
 
     <!-- Ask composer -->
-    <footer class="shrink-0 p-2 border-t border-neutral-100 dark:border-neutral-800">
+    <footer v-if="us.perm.qaQuestion" class="shrink-0 p-2 border-t border-neutral-100 dark:border-neutral-800">
       <form class="flex items-end gap-2" @submit.prevent="ask">
         <UTextarea
           v-model="newQuestion"

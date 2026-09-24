@@ -34,6 +34,7 @@ const meet: {
     //useLocalStore().init()
     const us = useUsersStore();
     hub.renderMeetData = false;
+   // console.log("DiagramModel?.pageId",m.DiagramModel?.pageId);
     console.log(m);
 
     appData.meet.ID = m.meetId;
@@ -54,7 +55,7 @@ const meet: {
     if (m.permission) userManager.DefaultPermission = m.permission;
     userManager.setUserList(m.userList);
     if (m.DesktopStreamingDto) desktopStream.initModel(m.DesktopStreamingDto);
-    if (m.DiagramModel ) diagram.initModel(m.DiagramModel);
+
     if (m.OfficeFileDto) officeFileService.setBaseDto(m.OfficeFileDto);
     if(m.NoteMsg) useSimpleNoteStore().initData(m.NoteMsg)
     if(m.WebLinkDto) linkService.initData(m.WebLinkDto);
@@ -62,7 +63,7 @@ const meet: {
     panelManager.parse(m.activePanel);
     panelManager.parseStage(m.ActiveStage);
     fileService.setFileList(m.fileList);
-
+    if (m.DiagramModel ) diagram.initModel(m.DiagramModel);
     if (m.VideoPlayerDto) videoPlayer.GetFirstVideoPlayerDto(m.VideoPlayerDto);
      if (m.quiz) quiz.initModel(m.quiz, false);
 

@@ -112,6 +112,7 @@ export const useLinksStore = defineStore(
 
 
     async function add(input: { title: string; url: string; description?: string }) {
+        if (!useUsersStore().perm.links) return
         const url = normalize(input.url)
         const d = {
             url: url,
@@ -130,6 +131,7 @@ export const useLinksStore = defineStore(
     }
 
     async function update(id: string, patch: { title?: string; url?: string; description?: string }) {
+        if (!useUsersStore().perm.links) return
       const current = links.value.find((l) => l.id === id)
       if (!current) return
       const url = normalize(patch.url ?? current.url)
@@ -156,6 +158,7 @@ export const useLinksStore = defineStore(
       })*/
     }
       async function remove(id: string) {
+          if (!useUsersStore().perm.links) return
           const cm = {} as  WebLinkMessage
           cm.type = WebLinkMessageType.webLink_remove;
           cm.id=id
@@ -175,7 +178,8 @@ export const useLinksStore = defineStore(
         console.log(cm)
       //void realtime.rpc('links.click', LinkIdRequestSchema, { id })
     }
-      async function broadcast(id: string) {
+    async function broadcast(id: string) {
+          if (!useUsersStore().perm.links) return
           const cm = {} as  WebLinkMessage
           cm.type = WebLinkMessageType.webLink_broadcast;
           cm.id=id

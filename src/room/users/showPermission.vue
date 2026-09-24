@@ -59,6 +59,18 @@ const t = useLocalStore().get;
         <USwitch disabled v-model="us.perm.notes" style="font-size: 10px" />
         <span >{{ t('notes') }}</span>
       </div>
+      <div class="permItem">
+        <USwitch disabled v-model="us.perm.links" style="font-size: 10px" />
+        <span >{{ t('webLinks') }}</span>
+      </div>
+      <div class="permItem">
+        <USwitch disabled v-model="us.perm.qaQuestion" style="font-size: 10px" />
+        <span >{{ t('qaQuestionPerm') }}</span>
+      </div>
+      <div class="permItem">
+        <USwitch disabled v-model="us.perm.qaAnswer" style="font-size: 10px" />
+        <span >{{ t('qaAnswerPerm') }}</span>
+      </div>
     </div>
     </template>
 

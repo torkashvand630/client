@@ -87,7 +87,7 @@ function menuFor(link: WebLink): DropdownMenuItem[][] {
       { label: t('lnkCopyUrl'), icon: 'i-lucide-copy', onSelect: () => copy(link.url) }
     ]
   ]
-  if (useUsersStore().me.role) {
+  if (useUsersStore().perm.links) {
     items.push([
       {
         label: store.broadcastedId === link.id ? t('lnkStopBrowsing') : t('lnkBrowseEveryone'),
@@ -124,7 +124,7 @@ const list = computed(() => store.sorted)
     <div class="shrink-0 p-2 flex items-center gap-2 border-b border-neutral-100 dark:border-neutral-800">
       <UInput v-model="store.search" icon="i-lucide-search" :placeholder="t('lnkSearch')" size="sm" class="flex-1 min-w-0" />
       <USelect v-model="store.sort" :items="sortItems" size="sm" class="w-30 max-sm:hidden  sm:flex  " />
-      <UButton v-if="us.me.role" size="sm" icon="i-lucide-plus" :label="t('lnkAdd')" @click="openAdd" />
+      <UButton v-if="us.perm.links" size="sm" icon="i-lucide-plus" :label="t('lnkAdd')" @click="openAdd" />
     </div>
 
     <!-- Broadcast banner -->
@@ -137,7 +137,7 @@ const list = computed(() => store.sorted)
         {{ t('lnkBroadcastBanner') }} <b>{{ store.broadcasted.title }}</b>
       </span>
       <UButton size="xs" :label="t('lnkOpen')" variant="soft" @click="store.open(store.broadcasted.id)" />
-      <UButton v-if="us.me.role" size="xs" color="neutral" variant="ghost" icon="i-lucide-x" :aria-label="t('lnkStopBroadcast')" @click="store.broadcast(null)" />
+      <UButton v-if="us.perm.links" size="xs" color="neutral" variant="ghost" icon="i-lucide-x" :aria-label="t('lnkStopBroadcast')" @click="store.broadcast(null)" />
     </div>
 
     <!-- List -->

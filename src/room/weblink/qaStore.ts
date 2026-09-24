@@ -17,6 +17,7 @@ import {useAttendeesStore} from './attendees'
 import {minutesAgoBig} from "@/room/weblink/utils";
 import {type WebLinkMessage} from "@/model/webLink_pb.ts";
 import signalHelper from "@/room/plugins/signalHelper.ts";
+import {useUsersStore} from "@/room/users/usersStore.ts";
 
 export type QaFilter = 'all' | QuestionStatus | 'mine'
 //export type QaFilter = 'all' | 'open' | 'answer' | 'dismissed' | 'mine'
@@ -158,6 +159,7 @@ export const useQaStore = defineStore(
 
     // ---------- Actions (RPC) ----------
     async function ask(text: string) {
+      if (!useUsersStore().perm.qaQuestion) return
       const trimmed = text.trim()
       if (!trimmed) throw new Error('Question cannot be empty')
         const d = {
@@ -182,6 +184,7 @@ export const useQaStore = defineStore(
       }
       //realtime.rpc('qa.toggleUpvote', QuestionIdRequestSchema, { id })
     function answer (questionId: string, text: string, privateToAsker = false) {
+        if (!useUsersStore().perm.qaAnswer) return
         const trimmed = text.trim()
         if (!trimmed) throw new Error('Question cannot be empty')
         const d = {
@@ -198,7 +201,7 @@ export const useQaStore = defineStore(
     }
      // realtime.rpc('qa.answer', AnswerRequestSchema, { questionId, text, privateToAsker })
     function setStatus (id: string, status: QuestionStatus) {
-
+        if (!useUsersStore().perm.qaQuestion) return
 
         const cm = {} as  QaPodMessage
         cm.type = QaPodMessageType.QaPod_set_status;
@@ -212,6 +215,7 @@ export const useQaStore = defineStore(
       realtime.rpc('qa.assign', AssignQuestionRequestSchema, { id, assignedTo: presenter ?? '' })
     const edit = (id: string, text: string) => realtime.rpc('qa.edit', EditQuestionRequestSchema, { id, text })
     function remove(id: string) {
+        if (!useUsersStore().perm.qaQuestion) return
         const cm = {} as  QaPodMessage
         cm.type = QaPodMessageType.QaPod_remove;
         cm.id = id

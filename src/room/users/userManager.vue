@@ -48,6 +48,18 @@
         <USwitch v-model="managerStore.permissionModel.per.notes" style="font-size: 10px" />
         <span >{{ t('notes') }}</span>
       </div>
+      <div class="permItem">
+        <USwitch  v-model="managerStore.permissionModel.per.links" style="font-size: 10px" />
+        <span >{{ t('webLinks') }}</span>
+      </div>
+      <div class="permItem">
+        <USwitch  v-model="managerStore.permissionModel.per.qaQuestion" style="font-size: 10px" />
+        <span >{{ t('qaQuestionPerm') }}</span>
+      </div>
+      <div class="permItem">
+        <USwitch  v-model="managerStore.permissionModel.per.qaAnswer" style="font-size: 10px" />
+        <span >{{ t('qaAnswerPerm') }}</span>
+      </div>
 
       <div class="card flex justify-center " style="justify-content: center;display: flex">
         <UButton color="neutral" variant="soft" size="sm" type="button" :label="t('send')" :icon="piIcon('send')" :loading="submitting" @click="permissionSave" />
