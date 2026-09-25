@@ -43,7 +43,8 @@ export class SyncChannel extends BaseTransport {
   }
 
   protected send(payload: SyncMessage): void {
-    //console.log(payload)
+    // if(payload.type != 'cursor')
+    // console.log(payload)
     if(useSimpleWbStore().getReadOnly) return;
     let jj = JSON.stringify(payload)
     //signalHelper.sendMessage('simpleWb',jj)
@@ -60,7 +61,7 @@ export class SyncChannel extends BaseTransport {
    // console.log(messQ2)
     signalHelper.send(messQ2)
   //  console.log(payload)
-    return;
+    if (1) return;
     if (!this.channel) return
     try {
       this.channel.postMessage(payload)

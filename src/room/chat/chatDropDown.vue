@@ -1,5 +1,5 @@
 <template>
-  <UPopover v-model:open="open" :reference="anchor" :content="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+  <UPopover v-model:open="open" :reference="anchor" :content="{ side: 'bottom', align: 'start', sideOffset: 4  }" :ui="{ content: 'z-51' }" >
     <template #content>
       <div style="width: 280px">
         <UTabs

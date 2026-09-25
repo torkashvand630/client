@@ -1034,13 +1034,58 @@ export class Whiteboard {
 
         c.on('object:moving', () => this.broadcastLive())
         c.on('object:scaling', () => this.broadcastLive())
-        c.on('object:rotating', () => this.broadcastLive())
+        c.on('object:rotating', () => {
+
+            if( this.canvas.getActiveObjects().length>1) {
+                this.canvas.discardActiveObject()
+            }
+            //this.setTool('pan')
+            else this.broadcastLive()
+        })
+        //c.on('object:rotating', () => this.broadcastLive())
         c.on('object:skewing', () => this.broadcastLive())
 
         c.on('before:transform', () => this.captureTransformSnapshot())
         c.on('object:modified', () => void this.commitTransform())
 
-        c.on('selection:created', () => this.onSelectionChanged())
+        c.on('selection:created', ( selected:  any) => {
+            console.log(selected)
+            if( this.canvas.getActiveObjects().length>1){
+                // const list = this.canvas.getObjects()
+                // list.forEach(a=>{
+                //     console.log(a.stroke)
+                //     //if(a.stroke=='#ffffff')
+                //     a.stroke='#000000'
+                // })
+                // // list[0].stroke="#00000"
+                // // list[0].borderColor="#00000"
+                // // selected.selected[1].stroke="#00000"
+                // selected.selected[0].group.controls.mtr.visible=false
+                // setTimeout(()=>{
+                //     this.canvas.requestRenderAll()
+                //     this.canvas.renderAll()
+                //     this.canvas.renderAndReset()
+                //     this.canvas.setZoom(this.canvas.getZoom()-0.0001)
+                // },1000)
+                selected.selected[0].group.controls.mtr.visible=false
+                this.canvas.requestRenderAll()
+            }
+
+            // selected.selected[0].setControlsVisibility = {
+            //     tl: true,
+            //     tr: true,
+            //     br: true,
+            //     bl: true,
+            //     ml: false,
+            //     mt: false,
+            //     mr: false,
+            //     mb: false,
+            //     mtr: false
+            // };
+            // selected.selected[0].controls.mtr.visible=false
+
+            this.onSelectionChanged()
+        })
         c.on('selection:updated', () => this.onSelectionChanged())
         c.on('selection:cleared', () => this.onSelectionChanged())
 
@@ -1631,14 +1676,30 @@ export class Whiteboard {
     /* Live previews (uncommitted)                                         */
 
     /* ------------------------------------------------------------------ */
-
+    private throttle(callback: () => void, delay: number) : any {
+        let waiting = false;
+        return () => {
+            if (!waiting) {
+                callback();
+                waiting = true;
+                setTimeout(() => {
+                    waiting = false;
+                }, delay);
+            }
+        };
+    };
     /** Broadcast in-flight transforms so peers see objects move as you drag. */
     private broadcastLive(): void {
+
         //ggggg
+        //return;
         if (this.suppressEvents) return
         const changes: Record<string, Record<string, unknown>> = {}
         for (const obj of this.canvas.getActiveObjects()) {
             if (!isTracked(obj)) continue
+            // console.warn(obj)
+            // const list = this.canvas.getObjects()
+            // console.warn(list)
             changes[obj.uid] = snapshotProps(obj)
             // if ((obj as any).group) {
             //     changes[obj.uid]['top'] = (obj as any).group.top + obj.top
@@ -1646,8 +1707,15 @@ export class Whiteboard {
             //     console.log(changes)
             // }
         }
-        console.error(changes)
-        if (Object.keys(changes).length) this.channel.post({type: 'live', changes})
+        //console.error(changes)
+        if (Object.keys(changes).length)  this.channel.post({type: 'live', changes})
+        // if (Object.keys(changes).length) {
+        //     const fn1 = function ( ){
+        //         this.channel.post({type: 'live', changes})
+        //     }
+        //   // const fn1 =
+        //     this.throttle(fn1, 1000)
+        // }
     }
 
     private lastInkAt = 0

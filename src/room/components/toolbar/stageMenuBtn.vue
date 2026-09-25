@@ -4,7 +4,7 @@
     <UDropdownMenu
         :items="podsMenuItems"
         @update:open="onPodsMenuOpen"
-        :ui="{ content: 'w-50 max-h-[99%] overflow-auto' }"
+        :ui="{ content: 'w-50 max-h-[99%] z-51 overflow-auto' }"
     >
 <!--      <UTooltip   :text="t('desktop_sharing')">-->
       <UButton type="button" color="primary" icon="solar:widget-bold" size="lg" variant="ghost"  >

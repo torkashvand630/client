@@ -24,7 +24,7 @@ const send=(reaction: number)=>{
 </script>
 
 <template>
-  <UPopover v-model:open="open" :content="{ side: 'bottom', align: 'start', sideOffset: 5 }" :ui="{ content: 'w-auto' }">
+  <UPopover v-model:open="open" :content="{ side: 'bottom', align: 'start', sideOffset: 5 }" :ui="{ content: 'w-auto z-51' }">
     <UButton variant="ghost" color="neutral" aria-haspopup="true" class="!p-1">
       <icon-hand :color="us.raiseHandColor=='' ? 'currentColor' : us.raiseHandColor"  />
     </UButton>

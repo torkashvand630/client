@@ -62,7 +62,7 @@ defineExpose({ run })
 </script>
 
 <template>
-  <UDropdownMenu :items="items" :content="{ align: 'end', sideOffset: 8 }" :ui="{ content: 'w-60' }">
+  <UDropdownMenu :items="items" :content="{ align: 'end', sideOffset: 8 }" :ui="{ content: 'w-60 z-51' }">
     <UTooltip text="Export document">
       <UButton
         id="export-menu-button"

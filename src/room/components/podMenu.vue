@@ -119,7 +119,7 @@ const buildMenu = () => {
       :items="menuItems"
       :modal="false"
       @update:open="onMenuOpen"
-      :ui="{ content: 'w-50 z-5' }"
+      :ui="{ content: 'w-50 z-51' }"
 
   >
     <template #content-top>

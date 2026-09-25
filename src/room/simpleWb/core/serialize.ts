@@ -1,5 +1,6 @@
 import { FabricObject, util } from 'fabric'
 import type { SerializedObject } from '@/room/simpleWb/types'
+import simpleWb from "@/room/simpleWb/simpleWb.ts";
 
 /**
  * `uid` is our stable cross-tab identity for every object. Registering it as a
@@ -107,6 +108,17 @@ export function snapshotProps(obj: FabricObject): Record<string, unknown> {
     out['left'] = o.group.left + (obj.left *  o.group.scaleX)
     out['scaleX'] = o.group.scaleX * obj.scaleX
     out['scaleY'] = o.group.scaleY  * obj.scaleY
+    //
+    // if(o.group.angle!=0){
+    //   simpleWb.wb.setTool('pan')
+    //   console.log(o.group.angle ,  o.ry ,  o.rx)
+    //   out['angle'] = o.group.angle
+    //   out['top'] = o.group.top + obj.top  + o.ry
+    //   out['left'] = o.group.left + obj.left  + o.rx
+    // }
+    // const  list = obj.group?._objects
+
+
   }
   console.log('snapshotProps: ' , out)
   return out

@@ -322,7 +322,8 @@ onMounted(()=>{
               @create="onCreate"
           >
             <BlockDragHandle v-if="editor" :editor="editor" />
-            <UEditorToolbar v-if="store.manualEdit"  :editor="editor" :items="items" class="sm:px-8 overflow-x-auto UEditorToolbar " />
+            <UEditorToolbar v-if="store.manualEdit"  :editor="editor" :items="items"
+                            class="sm:px-4  sticky top-0 inset-x-0   z-5  py-1 bg-default  overflow-x-auto UEditorToolbar " />
 <!--            <UEditorDragHandle  icon="lucide:panel-left" :editor="editor" :options="{placement: 'left-start'}" />-->
 <!--            <AppHeader>
               <EditorCollaborationUsers :users="connectedUsers" />
@@ -366,6 +367,7 @@ onMounted(()=>{
                 :should-show="({ editor, view }: any) => {
         return editor.state.selection instanceof CellSelection && view.hasFocus()
       }"
+
             />
 
             <UEditorEmojiMenu

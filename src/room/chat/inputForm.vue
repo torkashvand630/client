@@ -3,7 +3,7 @@
     <div class="boxHeader"   >
 
       <div class="chatField">
-        <UPopover>
+        <UPopover :ui="{ content: 'z-51' }">
           <UButton icon="i-solar-smile-circle-linear" size="xs" variant="ghost" color="neutral" aria-label="Insert emoji" />
           <template #content>
             <div class="flex flex-wrap gap-0.5 p-1.5" style="max-width: 12rem">
@@ -44,6 +44,7 @@
                 :items="menuItems"
                 :content="{ align: 'end', sideOffset: 6 }"
                 @update:open="onMenuOpen"
+                :ui="{ content: ' z-51' }"
             >
               <UButton color="neutral" variant="link" size="sm" :icon="piIcon('angle-down')" aria-label="chat menu" />
             </UDropdownMenu>

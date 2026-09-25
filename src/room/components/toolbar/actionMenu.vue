@@ -2,7 +2,7 @@
   <UPopover
       v-model:open="open"
       :content="{ side: layoutStore.topBarInBottom ? 'top' : 'bottom', align: 'end', sideOffset: 5 }"
-      :ui="{ content: 'w-64 max-w-[95vw]' }"
+      :ui="{ content: 'w-64 max-w-[95vw] z-51' }"
   >
     <UButton variant="ghost" color="neutral" :icon="piIcon('ellipsis-v')" aria-haspopup="true" class="rounded-full" />
 

@@ -1,6 +1,7 @@
 <template>
 
-  <UDropdownMenu :items="items" :content="{ align: 'end', sideOffset: 4 }" @update:open="onOpen">
+  <UDropdownMenu :items="items" :content="{ align: 'end', sideOffset: 4 }" @update:open="onOpen"
+                 :ui="{ content: 'z-51 ' }">
     <UButton color="neutral" variant="ghost" size="sm" class="!p-1" style="margin-top: 5px;padding-top: 5px" aria-label="select language">
       <icon-translate></icon-translate>
     </UButton>

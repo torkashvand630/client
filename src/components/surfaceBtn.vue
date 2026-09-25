@@ -19,7 +19,7 @@ const {
 </script>
 
 <template>
-  <UPopover :content="{ align: 'end', sideOffset: 4 }">
+  <UPopover :content="{ align: 'end', sideOffset: 4 }" :ui="{ content: 'z-51 ' }">
     <UButton color="neutral" variant="ghost"  size="sm" aria-label="theme colors">
       <icon-color/>
     </UButton>

@@ -29,7 +29,7 @@
                   v-if="us.me.role || us.perm.chat"
                   :items="menuItems"
                   @update:open="(v: boolean) => v && selectItem(b as Participant)"
-                  :ui="{ content: 'w-56' }"
+                  :ui="{ content: 'w-56 z-51' }"
               >
             <span class="userItemDropDownIcon ripple-box">
                 <UIcon name="solar:menu-dots-bold" class="pc !mt-1 !mx-1 size-4"/>
