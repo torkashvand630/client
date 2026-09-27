@@ -12,6 +12,7 @@ import signalHelper from "src/room/plugins/signalHelper.ts";
 import diagramFrame from "src/room/diagram/diagramFrame.ts";
 import {tr} from "@nuxt/ui/locale";
 import {useNoteStore} from "@/room/note/noteStore.ts";
+import simpleWb from "@/room/simpleWb/simpleWb.ts";
 
 const PermissionService = {
   sendPermission() {
@@ -89,8 +90,9 @@ const PermissionService = {
 
   setMyPermission(perm: Permission) {
     const us = useUsersStore();
-    const oldBoardVal = us.perm.board;
+
     useNoteStore().changPerm(us.perm.notes , perm.notes)
+    simpleWb.changePerm(us.perm.board , perm.board)
     us.me.permission = perm;
     us.perm = perm;
     if (!perm.audio) rtcRoom.disableAudio();
@@ -110,7 +112,7 @@ const PermissionService = {
     managerStore.showPermission = true;
     setTimeout(() => {
       managerStore.showPermission = false;
-    }, 8000);
+    }, 118000);
 
   },
 
@@ -175,7 +177,10 @@ const PermissionService = {
         office:true,
         player:true,
         diagram:true,
-        notes:true
+        notes:true,
+        links:true,
+        qaAnswer:true,
+        qaQuestion:true,
       } as Permission
     }
     if(id==us.me.id){

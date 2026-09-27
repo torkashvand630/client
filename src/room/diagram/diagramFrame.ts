@@ -7,6 +7,7 @@ import {usePanelStore} from "src/room/panelManager/panelStore.ts";
 import {PanelType} from "src/model/messaging_pb.ts";
 import {useUiLayout} from "src/stores/useUiLayout";
 import appData from "src/plugins/appData.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 
 const diagramFrame = {
     isInitialized: false,
@@ -84,7 +85,8 @@ const diagramFrame = {
     },
 
     sendPermToChild(){
-        if(usePanelStore().activePanel != PanelType.Diagram) return;
+        //if(usePanelStore().activePanel != PanelType.Diagram) return;
+        if(useLayoutMStore().mainPod.type != 'diagram') return;
         console.log("sendPermToChild()" );
         let info = {
             type:"setPerm",
@@ -93,7 +95,8 @@ const diagramFrame = {
         this.sendMessage(info);
     },
     sendDarkModeToChild(){
-        if(usePanelStore().activePanel != PanelType.Diagram) return;
+        //if(usePanelStore().activePanel != PanelType.Diagram) return;
+        if(useLayoutMStore().mainPod.type != 'diagram') return;
         const {  isDarkMode } = useUiLayout();
         console.log("sendDarkModeToChild()" );
         let info = {

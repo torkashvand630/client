@@ -256,3 +256,12 @@ div.autoscroll:hover .autoscrollInto{
 .z-1 {
     z-index: 0!important;
 }
+button{
+    cursor: pointer;
+}
+button .disabled{
+    cursor: not-allowed!important;
+}
+.disabled\:cursor-not-allowed:disabled {
+    cursor: not-allowed!important;
+}

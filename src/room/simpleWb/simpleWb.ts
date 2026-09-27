@@ -13,6 +13,7 @@ import appData from "@/plugins/appData.ts";
 import wbMinify from "@/room/simpleWb/minify.ts";
 import minify from "@/room/simpleWb/minify.ts";
 import {DecompressBlob} from "@/room/simpleWb/util.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 
 //const transport: Transport
 const simpleWb = {
@@ -102,8 +103,6 @@ const simpleWb = {
         store.pageSelected = Number(docId)
         wbService.activeDocID = docId
         wbService.activeFileId = fileId
-
-
         //const canvas = simpleWb.wb.canvas;
         // const center = new Point(canvas.getWidth() / 2, canvas.getHeight() / 2)
         // const left = canvas.viewportTransform[4]// canvas._offset.left
@@ -113,15 +112,11 @@ const simpleWb = {
         this.wb.canvas.backgroundImage?.dispose()
         const f = wbService.activeFile;
 
-
-
         if(msg.type=='welcome'){
-
             for(let i=0; i<msg.objects.length;i++){
                 let t = minify.maxify22(msg.objects[i])
                 if(t) msg.objects[i]=t
             }
-           // console.log(kk)
         }
         if (f.ID == 0) {
             this.wb.handleMessage(msg).then(() => {
@@ -153,6 +148,14 @@ const simpleWb = {
 
 
     },
+    changePerm(oldPerm: boolean , newPerm: boolean) {
+        if(oldPerm == newPerm) return;
+        if(useLayoutMStore().mainPod.type != 'whiteboard') return;
+        if (!newPerm ) {
+            simpleWb.wb.setTool('pan')
+        }
+
+    }
 
 
 }

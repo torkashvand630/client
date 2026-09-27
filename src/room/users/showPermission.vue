@@ -10,6 +10,7 @@ const t = useLocalStore().get;
 
 <template>
   <UModal
+      modal="true"
       v-model:open="managerStore.showPermission"
       :title="t('permissionNotifyHeader')"
       :ui="{ content: 'w-[30rem] max-w-[95%]' }"

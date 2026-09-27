@@ -484,16 +484,16 @@ export function anyIcon(icon?: unknown, _size?: number): string | undefined {
  * four components. Keeping the list here lets those components iterate instead.
  */
 export const reactionIcons: Record<number, string> = {
-  1: icons.smile,
-  2: icons.favourite,
-  3: icons.touch,
-  4: icons.thumbsUp,
-  5: icons.tulip,
+  1: 'lucide:heart',
+  2: 'lucide:hand',
+  3: 'lucide:skull',
+  4: 'lucide:thumbs-up',
+  5: 'lucide:thumbs-down',
   6: icons.target,
-  7: icons.surprise,
-  8: icons.sad,
-  9: icons.helpSquare,
-  10: icons.coffee,
+  7: 'lucide:face-grinning',
+  8: 'lucide:face-slightly-frowning',
+  9: 'lucide:circle-question-mark',
+  10: 'lucide:coffee',
 }
 
 /** Ordered reaction ids, for rendering the reaction pickers. */

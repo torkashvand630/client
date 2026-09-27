@@ -2,6 +2,7 @@
   <div  v-if="useRtcStore().mediaFile=='' " style="display: flex;flex-direction: column;gap: 15px">
     <UFileUpload
         v-model="localFile"
+        v-if="us.perm.player"
         accept="audio/*,video/*"
         :multiple="false"
         variant="button"

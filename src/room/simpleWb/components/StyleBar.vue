@@ -16,7 +16,7 @@ const emit = defineEmits<{ patch: [Partial<StyleState>] }>()
 
 /** Swatches cover the common ink colours plus neutrals that read in both themes. */
 const SWATCHES = [
-  '#0f172a',
+  // '#0f172a',
   '#64748b',
   '#ef4444',
   '#f97316',
@@ -26,7 +26,7 @@ const SWATCHES = [
   '#3b82f6',
   '#8b5cf6',
   '#ec4899',
-  '#ffffff'
+  // '#ffffff'
 ]
 
 const strokeWidths = [1, 2, 3, 4, 6, 10, 16, 24 , 28, 32, 48].map((n) => ({ label: `${n} px`, value: n }))

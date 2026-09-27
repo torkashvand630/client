@@ -20,7 +20,7 @@
                  :style=" b.role ? 'order:'+ b.JoinTime : 'order:' + (2  * Number(b.JoinTime )) ">
 
             <span>
-                <UIcon v-if="!b.raiseHand" :name="icons.user"
+                <UIcon v-if="!b.raiseHand" name="lucide:user"
                        :class="['size-[18px]', b.role ? 'text-orange-500' : '']"/>
                  <icon-hand v-else width="18" height="18" style="color: #3b82f6"/>
             </span>

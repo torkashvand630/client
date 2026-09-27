@@ -20,5 +20,6 @@ import { reactionIcons, reactionIds } from "@/ui/icons";
 .chatReactionPanel .p-button {
   padding: 4px;
   margin: 0px;
+  font-size: 28px;
 }
 </style>

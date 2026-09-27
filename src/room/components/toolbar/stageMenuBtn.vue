@@ -1,10 +1,9 @@
 <template>
   <div class="flex justify-center" style="gap: 3px; ">
-
     <UDropdownMenu
         :items="podsMenuItems"
         @update:open="onPodsMenuOpen"
-        :ui="{ content: 'w-50 max-h-[99%] z-51 overflow-auto' }"
+        :ui="{ content: 'w-50 max-h-[99%]  z-51 overflow-auto mainMenuDropdown' }"
     >
 <!--      <UTooltip   :text="t('desktop_sharing')">-->
       <UButton type="button" color="primary" icon="solar:widget-bold" size="lg" variant="ghost"  >
@@ -48,6 +47,17 @@ const {layout} = useRoom()
 const us = useUsersStore();
 const t = useLocalStore().get;
 
+function havePerm(p  ){
+  const isAdmin = us.me.role
+  if(p === 'whiteboard' || p === 'diagram'){
+    return isAdmin;
+  }
+  if(p === 'playerFile' ){
+    return us.perm.player;
+  }
+  return true
+}
+
 /* ---------------- layout menu ---------------- */
 const layoutItems = ref([]);
 const layoutMenuItems = computed(() => legacyMenuItems(layoutItems.value));
@@ -89,6 +99,7 @@ const buildPodsMenu = () => {
   AllPodRegistry.forEach((pod) => {
 
         if (!pod.showInMenu) return;
+        if(!havePerm(pod.type)) return;
 
         const b = {
           label: t(pod.title),
@@ -152,4 +163,8 @@ const buildPodsMenu = () => {
 
 </script>
 <style>
+.mainMenuDropdown{
+  max-height: 85vh!important;
+  overflow: auto;
+}
 </style>
