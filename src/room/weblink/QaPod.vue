@@ -44,7 +44,7 @@ const filterTabs = computed(() => {
     { label: `${t('qaAll')} (${store.counts.all})`, value: 'all' },
     { label: `${t('qaOpen')} (${store.counts.open})`, value: 'open' },
     { label: `${t('qaAnswered')} (${store.counts.answered})`, value: 'answered' },
-    { label: `${t('qaMine')} (${store.counts.mine})`, value: 'mine' }
+    /*{ label: `${t('qaMine')} (${store.counts.mine})`, value: 'mine' }*/
   ]
   if (room.canModerate) base.splice(3, 0, { label: `${t('qaDismissed')} (${store.counts.dismissed})`, value: 'dismissed' })
   return base
@@ -160,6 +160,7 @@ function avatarColor(id: string) {
         :model-value="store.filter"
         :items="filterTabs"
         :content="false"
+        color="secondary"
         size="xs"
         class="flex-1 min-w-0 overflow-x-auto pod-scroll"
         :ui="{ list: 'w-max min-w-full' }"

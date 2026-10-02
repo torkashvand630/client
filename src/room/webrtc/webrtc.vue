@@ -112,7 +112,7 @@ function onResize(size: any) {
 }
 
 onMounted(() => {
-  console.error('mounted webrtc');
+  //console.error('mounted webrtc');
   useLayoutMStore().rtcRef = myRef.value
 
   console.log(" rtc Component mounted.")
@@ -122,7 +122,7 @@ onMounted(() => {
   }, 1000);
 });
 onUnmounted(() => {
-  console.error('onUnmounted webrtc');
+  //console.error('onUnmounted webrtc');
 });
 </script>
 <style module>

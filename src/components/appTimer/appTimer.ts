@@ -5,7 +5,7 @@ const timerService = {
     init() {
        if(1) return;
         this.initTime = Math.floor(Date.now() / 1000)
-        console.error(this.initTime)
+        //console.error(this.initTime)
         setInterval(this.showTime, 1000);
     },
     showTime() {
@@ -13,7 +13,7 @@ const timerService = {
 
         let duration = t - timerService.initTime
 
-        console.error(timerService.fancyTimeFormat(duration))
+        //console.error(timerService.fancyTimeFormat(duration))
     },
     doDate() {
 

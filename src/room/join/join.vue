@@ -64,7 +64,7 @@ function joinByNewUser() {
                   :items="roleItems"
                   class="flex flex-wrap gap-8"
                   size="md"
-                  variant="table"
+                  variant="card"
                   style="justify-content: center"
               />
 

@@ -14,7 +14,7 @@ const open = ref(false)
   <USlideover
       v-model:open="useLayoutMStore().drawer"
       :side="localStore.isRtl ? 'right' : 'left'"
-      :ui="{ content: 'w-[500px] max-w-full z-1' }"
+      :ui="{ content: 'w-[500px] max-w-full z-10' }"
   >
     <template #content>
       <div class="h-full w-full max-w-full overflow-hidden ">

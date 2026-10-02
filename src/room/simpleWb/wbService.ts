@@ -6,6 +6,8 @@ import simpleWb from "@/room/simpleWb/simpleWb.ts";
 import {useSimpleWbStore} from "@/room/simpleWb/simpleWbStore.ts";
 import type {SyncBody} from "@/room/simpleWb/types";
 import {usePresence} from 'src/room/simpleWb/composables/usePresence.ts'
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
+import {useJoinStore} from "@/room/join/joinStore.ts";
 //import appData from '@/r'
 export const wbService = {
     activeDocID: '00',
@@ -34,6 +36,11 @@ export const wbService = {
         } as SimpleWbMessage;
         // console.log(mess)
         this.sendToServer(mess);
+        const ls =useLayoutMStore()
+        if(ls.mobilePod?.type==='files' && useJoinStore().connectionState.wsConnected){
+            ls.mobilePod = null
+            ls.drawer=false
+        }
     },
     nextPage() {
         let c: number = +this.activeDocID;
@@ -140,7 +147,7 @@ export const wbService = {
         simpleWb.wb.clearPeers()
         //usePresence(simpleWb.wb).clearPeers()
         if (m.sender == useUsersStore().me.id) {
-            console.error('me editor')
+            //console.error('me editor')
             const t = m.data == "" ? 0 : 1000
 
             setTimeout(() => {

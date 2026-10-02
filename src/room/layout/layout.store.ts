@@ -33,7 +33,7 @@ function normalizeSizes(pods: PodInstance[], zone: PodZone): void {
         //if(pod.type !== 'whiteboard')
         pod.size = size;
     });
-    console.error('size', size, pods.length);
+    console.log('size', size, pods.length);
 }
 
 function calColCount(n: number , w : number , h: number): number {
@@ -126,7 +126,7 @@ export const useLayoutMStore = defineStore('layoutm', () => {
         if(!pods.length)  return [];
         const list = []
         const c = calColCount(pods.length , panelSide.value.w , panelSide.value.h  )// panelSide.value.cols
-        console.error("cc :: " , c)
+       // console.log("cc :: " , c)
 
         for (let i = 0; i < c; i++) {
             const k: PodInstance[] = []
@@ -190,7 +190,7 @@ export const useLayoutMStore = defineStore('layoutm', () => {
         if (!visible && webrtcHiddenRef.value && rtcRef.value) {
             webrtcHiddenRef.value.appendChild(rtcRef.value);
         }
-        console.error("visible", visible);
+        //console.error("visible", visible);
         return visible;
 
     });
@@ -279,7 +279,7 @@ export const useLayoutMStore = defineStore('layoutm', () => {
         closePod(pod.type)
         mainPod.value = pod
         if(m.type=='video' && pod.type !== 'video'){
-            console.error('add video pod to stage')
+            //console.error('add video pod to stage')
             addPod('video' , 'stage');
         }
         if(m.type=='screen' && pod.type !== 'screen'){
@@ -475,7 +475,7 @@ export const useLayoutMStore = defineStore('layoutm', () => {
     const resize = (): void => {
         let id = layout.bestLayoutID()
         let videoZone = getZoneOf('video')
-        console.error('resize', id)
+        //console.error('resize', id)
         if (id < 4) {
             addPod('attendees', 'side');
             addPod('chat', 'side');

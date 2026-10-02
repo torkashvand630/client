@@ -316,14 +316,14 @@ onMounted(()=>{
               class=""
               :ui="{
       base: 'p-4 sm:p-14',
-      content: 'max-w-4xl mx-auto'
+      content: 'max-w-4xl mx-auto noteEditor'
     }"
               @update:model-value="onUpdate"
               @create="onCreate"
           >
             <BlockDragHandle v-if="editor" :editor="editor" />
             <UEditorToolbar v-if="store.manualEdit"  :editor="editor" :items="items"
-                            class="sm:px-4  sticky top-0 inset-x-0   z-5  py-1 bg-default  overflow-x-auto UEditorToolbar " />
+                            class="sm:px-4  sticky top-0 inset-x-0   z-3  py-1 bg-default  overflow-x-auto UEditorToolbar " />
 <!--            <UEditorDragHandle  icon="lucide:panel-left" :editor="editor" :options="{placement: 'left-start'}" />-->
 <!--            <AppHeader>
               <EditorCollaborationUsers :users="connectedUsers" />
@@ -435,6 +435,9 @@ onMounted(()=>{
 /*.noteBoxBody {
   display: block;
 }*/
+.noteBoxBody{
+  direction: ltr!important;
+}
 .collaboration-carets__caret {
   border-left: 1px solid #0d0d0d;
   border-right: 1px solid #0d0d0d;

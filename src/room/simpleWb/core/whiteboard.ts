@@ -334,10 +334,10 @@ export class Whiteboard {
         const entry = History.entry(label, this.peerId, redo, undo)
         this.history.push(entry)
         console.log(entry)
-         let t =wbMinify.minify(entry)
-        if(t){
-            (entry as any).redo[0].objects[0] = t
-        }
+        //  let t =wbMinify.minify(entry)
+        // if(t){
+        //     (entry as any).redo[0].objects[0] = t
+        // }
         console.log(entry)
         this.channel.post({type: 'commit', entry})
     }
@@ -553,7 +553,7 @@ export class Whiteboard {
         patch: Partial<StyleState>,
         obj?: FabricObject
     ): Record<string, unknown> {
-        console.error('styleToProps')
+        //console.error('styleToProps')
         const props: Record<string, unknown> = {}
         const isText = obj instanceof IText
         const isPathOrLine = obj instanceof Path || obj instanceof Line
@@ -624,7 +624,7 @@ export class Whiteboard {
     }
 
     setTool(tool: ToolId): void {
-        console.error('setTool', tool, useSimpleWbStore().getReadOnly)
+        //console.error('setTool', tool, useSimpleWbStore().getReadOnly)
         if (tool != 'pan') {
             if (useSimpleWbStore().getReadOnly) {
                 console.log('getReadOnly return', tool)
@@ -1755,7 +1755,7 @@ export class Whiteboard {
     public async handleMessage(msg: SyncMessage): Promise<void> {
         if (msg.type != 'cursor' && msg.type != 'ping' && msg.type != 'selection') {
             //gggg
-            console.error(msg)
+            //console.error(msg)
             this.setTool('pan')
         }
         switch (msg.type) {

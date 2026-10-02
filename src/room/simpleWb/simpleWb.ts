@@ -58,7 +58,7 @@ const simpleWb = {
             if(zipData && zipData.length > 0) {
 
                await DecompressBlob(zipData).then((value)=>{
-                    console.log(value)
+                    //console.log(value)
                     m.data = value
 
                 })
@@ -82,10 +82,10 @@ const simpleWb = {
     },
     handleBasicMessage(m: SyncMessage) {
 
-        if (m.type == 'commit') {
+       /* if (m.type == 'commit') {
             let t = wbMinify.maxify(m.entry);
             if (t) (m.entry as any).redo[0].objects[0] = t
-        }
+        }*/
         this.wb.handleMessage(m)
     },
     getSelectDoc(m: SimpleWbMessage, msg: SyncMessage) {
@@ -112,12 +112,12 @@ const simpleWb = {
         this.wb.canvas.backgroundImage?.dispose()
         const f = wbService.activeFile;
 
-        if(msg.type=='welcome'){
-            for(let i=0; i<msg.objects.length;i++){
-                let t = minify.maxify22(msg.objects[i])
-                if(t) msg.objects[i]=t
-            }
-        }
+        // if(msg.type=='welcome'){
+        //     for(let i=0; i<msg.objects.length;i++){
+        //         let t = minify.maxify22(msg.objects[i])
+        //         if(t) msg.objects[i]=t
+        //     }
+        // }
         if (f.ID == 0) {
             this.wb.handleMessage(msg).then(() => {
                 wbService.onResize()

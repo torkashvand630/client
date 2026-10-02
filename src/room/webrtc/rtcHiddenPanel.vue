@@ -8,7 +8,7 @@ const myRef = ref()
 const ls = useLayoutMStore();
 
 onMounted(() => {
-  console.error('mounted webrtc hidden panel');
+  //console.error('mounted webrtc hidden panel');
 
    useLayoutMStore().webrtcHiddenRef = myRef.value
 });

@@ -6,12 +6,12 @@
     </div>
     <div class="boxBody !p-1 filePanel" >
 
-      <div style="max-width: 100%;width: 600px;margin-top: 10px;height: 35px">
+      <div style="max-width: 100%;width: 600px;height: 35px;margin: auto">
         <UTabs v-model="tabValue" :items="options" :content="false" color="secondary"   class="w-full" />
       </div>
-      <div class="autoscroll pod-scroll"  >
+      <div class="autoscroll pod-scroll filePanelCenter"  >
         <div class="autoscrollInto">
-          <div style="max-width: 100%;width:600px;margin-top: 5px">
+          <div style="max-width: 100%;width:600px;margin-top: 10px;">
             <upload v-if="fileStore.tab.value=='upload' && us.perm.file" />
             <list v-if="fileStore.tab.value=='list'" />
           </div>
@@ -67,6 +67,6 @@ function onRejected(rejectedEntries: any) {
 }
 </script>
 
-<style scoped>
+<style >
 
 </style>

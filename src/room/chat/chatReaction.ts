@@ -27,18 +27,17 @@ const chatReactionService = {
         //     },
         // } as MessageRequest;
 
-        const cm = {
-            ChatID: chatId,
-            Reaction : reaction,
-        } as ChatReactionRequest;
+        const cm = {} as ChatReactionRequest;
+        cm.ChatID= chatId;
+        cm.Reaction = reaction;
 
-        signalHelper.sendMessage("ChatReactionRequest" , cm)
-        //signalHelper.send(resp)
-        // console.log(resp);
-        // hub.send(resp);
-        setTimeout(()=>{
-            chatStore.menuRef.hide()
-        },500)
+       if(signalHelper.sendMessage("ChatReactionRequest" , cm)) {
+           setTimeout(()=>{
+               chatStore.menuRef.hide()
+           },500)
+       }
+
+
 
     },
     getList(m : ChatListReactionResponse):any{

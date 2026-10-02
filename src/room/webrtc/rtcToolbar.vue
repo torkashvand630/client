@@ -23,7 +23,7 @@
             :items="menuItems"
             @update:open="onMenuOpen"
             :content="{ side: ls.topBarInBottom ? 'top' : 'bottom', align: 'start', sideOffset: 6 }"
-            :ui="{ content: 'w-64 max-w-[95vw]' }"
+            :ui="{ content: 'w-64 z-50 max-w-[95vw]' }"
         >
           <UButton variant="ghost" color="neutral" style="padding: 5px">
             <icon-arrow />

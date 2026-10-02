@@ -20,7 +20,7 @@ const localStore = useLocalStore()
       v-model:open="setStore.rDrawer"
       :title="setStore.title"
       :side="localStore.isRtl ? 'left' : 'right'"
-      :ui="{ content: 'w-[520px] max-w-full' }"
+      :ui="{ content: 'w-[520px] z-10 max-w-full' }"
   >
     <template #body>
       <user-manager v-if="setStore.activeTab=='userManager'"/>

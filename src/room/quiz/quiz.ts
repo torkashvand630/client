@@ -56,6 +56,7 @@ const quiz = {
     c.option3 = qStore.question.option3.trim();
     c.option4 = qStore.question.option4.trim();
     c.qid = qStore.question.qid
+    c.dbId = qStore.question.dbId
     if (c.body == '') {
       qStore.createMessage = t('quiz_front_textEmpty');
       return;
@@ -121,6 +122,9 @@ const quiz = {
     c.type='delete'
     c.qid = qStore.question.qid
     signalHelper.sendMessage("QuizUtils" , c)
+    setTimeout(()=>{
+      this.setActiveTab('list');
+    },1000)
     //
     // const messQ = {} as MessageRequest
     // messQ.message.case = 'QuizUtils';

@@ -4,6 +4,7 @@ import appData from "src/plugins/appData.ts";
 import {type MessageRequest , MessageRequestSchema} from "src/model/messaging_pb.ts";
 import { create, fromBinary, toBinary, toJson , fromJson} from "@bufbuild/protobuf";
 
+
 const signalHelper = {
   centrifuge:{} as any,
   sub: null,
@@ -23,42 +24,93 @@ const signalHelper = {
             case:   m_case ,
         }
     })
-   return  this.send(messQ2)
+  return  this.send(messQ2)
+      // setTimeout(async ()=>{
+      //  const x  =  await this.sendAsync2(messQ2)
+      //     console.log(x)
+      //
+      // },0)
+      // return true
   },
+    async sendMessageAsync(m_case: string , value : any ) : Promise<boolean|undefined>{
+        const messQ2 : MessageRequest = create(MessageRequestSchema , {
+            message:{
+                value : value,
+                //@ts-ignore
+                case:   m_case ,
+            }
+        })
+        return  await this.sendAsync(messQ2)
+
+
+    },
+    async sendAsync2(m: MessageRequest):Promise<boolean|undefined> {
+        activity.set()
+        const msg = toBinary(MessageRequestSchema, m);
+        if (this.centrifuge.state == 'connected'){
+            if (msg && this.sub) {
+                // @ts-ignore
+                this.sub.publish(msg).then(
+                    function(res :any) {
+                        //console.log('res: ' , res);
+                        return true;
+                    },
+                    function(err: any) {
+
+                        console.log('res error: ' , err);
+                        return false;
+                    }
+                );
+
+            }
+            else return false;
+        }
+        else return false;
+
+    },
+    async sendAsync(m: MessageRequest): Promise<boolean|undefined> {
+        activity.set()
+      //  console.log("Sending..." ,m)
+        const msg = toBinary(MessageRequestSchema, m);
+
+        if (this.centrifuge.state == 'connected') {
+            if (msg && this.sub) {
+                // @ts-ignore
+                const res = await this.sub.publish(msg);
+               // console.log('sendAsync' , res);
+                if(res.code){
+                    console.error(res);
+                    return false;
+                }
+                return true;
+
+            }else return false
+        }else  return false;
+    },
 
   send(m: MessageRequest):boolean  {
     activity.set()
-
-   // m = create(MessageRequestSchema , m)
-    //m.message.value.
-
-    // let msg: any;
-    // if (appData.config.socketUseJson) msg = m.toJson();
-    // else msg = m.toBinary();
     const msg = toBinary(MessageRequestSchema, m);
-
     if (this.centrifuge.state == 'connected'){
       if (msg && this.sub) {
         // @ts-ignore
         this.sub.publish(msg).then(
             function(res :any) {
-              // drawText("Successfully published to channel");
+                //console.log('res: ' , res);
+                return true;
             },
             function(err: any) {
-              //drawText("Publish error: " + JSON.stringify(err));
+
+                console.log('res error: ' , err);
+                return false;
             }
         );
-        return true
+        return true;
       }
       else return false;
     }
     else return false;
-    // if (!this.conn || this.conn.readyState !== this.conn.OPEN) {
-    //   return
-    // }
-    // if (appData.appStatus != 3) return
-    // const str = JSON.stringify(m)
-    //const binaryData = new TextEncoder("utf-8").encode(m);
+
   },
 
 };

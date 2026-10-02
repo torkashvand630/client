@@ -38,32 +38,32 @@ const wbMinify={
     },
 
     minify( entry: any){
-        //return null
-        console.log(entry)
+        return null
+        //console.log(entry)
         const t = entry.redo[0].t
         if(t != 'add') return null
         const  m = entry.redo[0].objects[0]
-        console.log(m)
+        //console.log(m)
         if(!m) return null
         let n = {} as any
         Object.entries(m).forEach(([key, value]) => {
             let r = this.baseObj[key]
             if(r===undefined || r != value){
-                console.log(key , r)
+                //console.log(key , r)
                 n[key] = value
             }
 
         })
-        console.log(n)
+        //console.log(n)
         return n
     },
     maxify( entry: any){
-        //return null
-        console.log(entry)
+        return null
+        //console.log(entry)
         const t = entry.redo[0].t
         if(t != 'add') return null
         const  m = entry.redo[0].objects[0]
-        console.log(m)
+        //console.log(m)
         if(!m) return null
         let n = {} as any
 
@@ -73,12 +73,12 @@ const wbMinify={
         Object.entries(m).forEach(([key, value]) => {
             n[key] = value
         })
-        console.log(n)
+       // console.log(n)
         return n
     },
     maxify22( m: any){
-        //return null
-        console.log(m)
+        return null
+        //console.log(m)
 
         if(!m) return null
         let n = {} as any
@@ -89,7 +89,7 @@ const wbMinify={
         Object.entries(m).forEach(([key, value]) => {
             n[key] = value
         })
-        console.log(n)
+        //console.log(n)
         return n
     }
 }

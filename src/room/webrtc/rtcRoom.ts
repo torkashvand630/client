@@ -1,4 +1,5 @@
 import {
+  LogLevel,
   MediaDeviceFailure,
   Participant,
   ParticipantEvent,
@@ -6,24 +7,24 @@ import {
   type RoomConnectOptions,
   RoomEvent,
   type RoomOptions,
+  setLogLevel,
   Track,
   type VideoCodec,
-  VideoPresets
+  VideoPresets,
 } from 'livekit-client';
 import {useRtcStore} from 'src/room/webrtc/rtcStore';
 import {useUsersStore} from 'src/room/users/usersStore';
-import appData from 'src/plugins/appData';
 import {useJoinStore} from 'src/room/join/joinStore';
 import {rtcManager} from './manager';
 //import { Notify } from 'quasar';
 // @ts-ignore
 import urlParser from '../../plugins/urlParser';
 //import {sleep} from 'src/room/professionalWhiteboard/util.ts';
-import { useLocalStore } from 'src/stores/localStore';
-import { FormatString } from 'src/room/webrtc/utils.ts';
+import {useLocalStore} from 'src/stores/localStore';
+import {FormatString} from 'src/room/webrtc/utils.ts';
 import {useBasicToast} from "src/ui/myToast/basicToastStore.ts";
 //import { evaCloseCircle } from '@quasar/extras/eva-icons';
-
+setLogLevel(LogLevel.error);
 
 export const rtcRoom = {
   room: null as Room | null,

@@ -42,6 +42,15 @@ const signal = {
 
         signalHelper.centrifuge = centrifuge;
 
+        // const cc = new Centrifuge(wsUrl, {
+        //     token: PID,
+        // });
+        // const sub2 = cc.newSubscription('meet-' + meetID);
+        // setTimeout(async () => {
+        //    let r = await sub2.publish(meetID);
+        //
+        // })
+
         // console.log(centrifuge)
 
         centrifuge.on('error', function (c: any) {
@@ -185,18 +194,9 @@ const signal = {
     },
 
     handlePublication(message: any) {
+       // console.log('handlePublication',message);
         hub.HandleData(message);
 
-        return;
-        /*  let clientID;
-          if (message.info) {
-            clientID = message.info.client;
-          } else {
-            clientID = null;
-          }*/
-
-        // const text = safeTagsReplace(inputText) + ' <span class="muted">from ' + clientID + '</span>';
-        // drawText(text);
     },
 
     forceDisconnect: function () {

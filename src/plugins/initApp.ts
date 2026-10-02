@@ -197,7 +197,7 @@ const initApp = {
               }
             }
             if (found) {
-              console.error('found');
+             // console.error('found');
               // @ts-ignore
               window.location.reload(true);
               return;
@@ -216,7 +216,7 @@ const initApp = {
   },
 
   setDarkMode(idDark: boolean) {
-    console.error(' init setDarkMode' , idDark);
+    //console.error(' init setDarkMode' , idDark);
    // return;
     if (idDark) {
       localStorage.setItem('theme', 'dark_mode');

@@ -6,11 +6,16 @@
     <!--    <textarea disabled style="width: 100%;min-height: 150px">{{q.body}}</textarea>-->
 
     <p style="margin-top: 15px">{{ t('select_correct_option') }}</p>
-    <URadioGroup
-        v-model="qStore.userSelectedAnswer"
-        :items="optionItems"
-        class="quizOptions"
-    />
+    <div>
+      <URadioGroup
+          variant="card"
+          v-model="qStore.userSelectedAnswer"
+          :items="optionItems"
+          class="quizOptions"
+
+      />
+    </div>
+
     <div style="padding: 10px 0">{{ qStore.answerSendMessage }}</div>
     <UButton color="neutral" variant="soft" size="sm" :label="t('send')" @click="quiz.sendAnswer()" :loading="qStore.submitting" :icon="piIcon('send')" />
 
@@ -45,4 +50,6 @@ const optionItems = computed(() => {
   margin-top: 15px;
   gap: 15px;
 }
+
+
 </style>

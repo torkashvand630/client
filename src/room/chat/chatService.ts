@@ -175,37 +175,24 @@ const chatService: {
         cm.type = ChatMessageType.new;
         cm.chat = c;
 
-        //let messQ  : MessageRequest
-        // const messQ = {
-        //     message :{
-        //         value : cm,
-        //         case: 'chatMessage',
-        //     }
-        // } as  MessageRequest;
-        // const messQ2 : MessageRequest = create(MessageRequestSchema , {
-        //     message:{
-        //         value : cm,
-        //         case: 'chatMessage',
-        //     }
-        // })
-        // messQ.message.case = 'chatMessage';
-        // messQ.message.value = cm;
-        //console.log(messQ);
-        if (signalHelper.sendMessage("chatMessage" , cm)) {
-            setTimeout(() => {
-                chatStore.inputText = '';
-            }, 1000)
-        }
 
-        // (async () => {
-        //     let rrr = await hub.send(messQ)
-        //     console.error(rrr)
-        //     /*if(await hub.send(messQ)) {
-        //         setTimeout(()=>{
-        //             chatStore.inputText = '';
-        //         },1000)
-        //     }*/
-        // })();
+        // if (signalHelper.sendMessage("chatMessage" , cm)) {
+        //     setTimeout(() => {
+        //         chatStore.inputText = '';
+        //     }, 1000)
+        // }
+
+        (async () => {
+            const rrr = await signalHelper.sendMessageAsync("chatMessage" , cm)
+            console.log(rrr)
+            if(rrr)  chatStore.inputText = '';
+
+            /*if(await hub.send(messQ)) {
+                setTimeout(()=>{
+                    chatStore.inputText = '';
+                },1000)
+            }*/
+        })();
 
 
     },

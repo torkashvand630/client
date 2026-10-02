@@ -14,10 +14,10 @@ const localStore = useLocalStore();
 /** Wide screens → the side column stacks its pods vertically. */
 const horizontal = computed(() => !ls.compact);
 const pods = computed(() => ls.sidePods);
-const split = computed(() =>  Math.floor(ls.sidePods.length / ls.panelSide.cols));
-watch(split, (newValue, oldValue) => {
-  console.error('split', oldValue , newValue);
-});
+//const split = computed(() =>  Math.floor(ls.sidePods.length / ls.panelSide.cols));
+// watch(split, (newValue, oldValue) => {
+//   //console.error('split', oldValue , newValue);
+// });
 watch(ls.sidePods, (newValue, oldValue) => {
   console.log('pods', oldValue.length , newValue.length);
 });

@@ -113,7 +113,7 @@ export function useEditorCollaboration(options: CollaborationOptions) {
     // provider = new YPartyKitProvider(host, room, ydoc)
     let p = new HocuspocusProvider({
       url: appData.host+'/wsnotes/collaboration', //'http://localhost:3001/collaboration',
-      name: "note_"+ appData.meet.ID,
+      name: "note_"+ appData.meet.ID+"_1",
       document: ydoc,
       // No auth – but Hocuspocus still expects a token; any value is fine.
       token: 'anonymous'

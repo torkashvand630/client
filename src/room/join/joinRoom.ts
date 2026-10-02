@@ -378,6 +378,10 @@ export const joinRoom = {
               joinStore.message = 'UserCountLimit';
               joinStore.showJoinBtn = false;
               return;
+            case 'blocked':
+              joinStore.message = 'blockUserMsg';
+              joinStore.showJoinBtn = false;
+              return;
             default:
               joinRoom.removeLatestJoinInfo()
               joinRoom.GetMeetInfo()

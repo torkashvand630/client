@@ -1,16 +1,16 @@
 <template>
   <div v-if="!props.item"/>
   <div v-else :class="className">
-    <div :id="'chatItem_bb' + props.item.ID" class="chat">
+    <div :id="'chatItem_bb' + props.item.ID" class="chat bg-elevated/40 rounded !p-1 ">
 
 
 
-      <UAvatar
+<!--      <UAvatar
           :text="props.item.UserName.slice(0, 2).toUpperCase()"
           size="xs"
           class="mt-0.5 shrink-0 chatAvatar"
           @click="selectItem( props.item?.ID , $event)"
-      />
+      />-->
       <div>
 
         <div>
@@ -27,7 +27,7 @@
             </span>
             <time v-if="chatStore.timestampsVisible" class="text-[11px] text-dimmed chatTime">{{ formatTime2(props.item.InsertTime) }}</time>
           </span>
-          <div v-if="props.item.IsReply" class="mt-1 ms-1.5 flex w-full items-center gap-1 truncate rounded border-l-2 border-primary/50 bg-elevated/60 px-1.5 mb-1 py-0.5 text-left text-[11px] text-muted hover:bg-elevated">
+          <div v-if="props.item.IsReply" class="mt-1 ms-1.5 flex w-full items-center gap-1 truncate rounded   border-s-2 border-primary/30 bg-elevated/10 px-1.5 mb-1 py-0.5 text-left text-[11px] text-muted hover:bg-elevated">
             <UIcon name="i-lucide-reply" class="size-3 shrink-0" />
             <span> {{ props.item.ReplyUser }} : </span>
             <span>

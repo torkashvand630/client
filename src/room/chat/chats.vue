@@ -139,6 +139,7 @@ onUnmounted(() => {
 .chatText{
   opacity: 0.7;
   padding-inline-start: 10px;
+  padding-inline-end: 10px;
 }
 .dark.darkness .chat {
  /* background-color: var(--ui-color-neutral-800) !important;*/

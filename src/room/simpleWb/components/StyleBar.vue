@@ -97,7 +97,7 @@ function patch(next: Partial<StyleState>): void {
 
 function onOpacity(value: number | number[]): void {
   if(Array.isArray(value)) return
-  console.error('onOpacity', value)
+  //console.error('onOpacity', value)
   const next = (Array.isArray(value) ? value[0] : value) / 100
   // Route the slider to whichever opacity the current tool actually reads.
   patch(showBrush.value ? { brushOpacity: next } : { opacity: next })

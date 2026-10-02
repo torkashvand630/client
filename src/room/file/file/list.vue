@@ -82,16 +82,5 @@ function SelectFile(row : any) {
   height: 100%;
   overflow: auto;
 }
-.filePanel td{
-  min-width: 20px!important;
-  padding: 7px!important;
-  max-width: 80px;
-  overflow: hidden;
-}
-.filePanel th{
-  min-width: 20px!important;
-  padding: 7px!important;
-  max-width: 80px;
-  overflow: hidden;
-}
+
 </style>

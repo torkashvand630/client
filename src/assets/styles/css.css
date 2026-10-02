@@ -265,3 +265,25 @@ button .disabled{
 .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed!important;
 }
+.filePanelCenter {
+    display: inline-flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: space-around;
+}
+.filePanel td{
+    min-width: 20px!important;
+    padding: 7px!important;
+    max-width: 80px;
+    overflow: hidden;
+}
+.filePanel th{
+    min-width: 20px!important;
+    padding: 7px!important;
+    max-width: 80px;
+    overflow: hidden;
+}
+.filePanel{
+  /*  align-items: center*/
+}
