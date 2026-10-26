@@ -10,7 +10,7 @@
              :style="{width:props.item.cssWidth + 'px' , height: + props.item.cssHeight+'px' }"
 
       />
-      <audio v-if="!props.item.isLocal" :id="'audio-' + props.item.id" :muted="rtcStore.muted" ref="audioElement"/>
+      <audio v-if="!props.item.isLocal" :id="'audio-' + props.item.id" :muted="rtcStore.muted"   ref="audioElement"/>
       <div v-if="props.item.reaction" style="text-align: center;position: absolute;top:10px">
         <UButton size="sm" style="height: 33px;width: 33px ; padding: 6px" class="rounded-full">
           <user-reaction-icon :size="22" :reaction="props.item.reaction" />

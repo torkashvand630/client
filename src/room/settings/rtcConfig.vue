@@ -4,27 +4,27 @@
     <div class="rtcConfigItem">
       <label>video Codec</label>
       <USelect v-model="rtcStore.codecValue" :items="rtcStore.codecOption" placeholder="codecOption"
-               class="w-full md:w-56"/>
+               class="w-full  md:w-56" :ui="{ content: 'z-60' }" />
     </div>
     <div class="rtcConfigItem">
       <label>video Presets</label>
       <USelectMenu v-model="rtcStore.videoPresetsValue" :items="rtcStore.videoPresets" label-key="label"
-                   placeholder="videoPresets" class="w-full md:w-56"/>
+                   placeholder="videoPresets" class="w-full md:w-56" :ui="{ content: 'z-60' }" />
     </div>
     <div class="rtcConfigItem">
       <label>frameRate</label>
       <USelect v-model="rtcStore.frameRateValue" :items="frameRateOption" placeholder="frameRateOption"
-               class="w-full md:w-56"/>
+               class="w-full md:w-56" :ui="{ content: 'z-60' }" />
     </div>
     <div class="rtcConfigItem">
       <label>screen share Presets</label>
       <USelectMenu v-model="rtcStore.screenPresetsValue" :items="rtcStore.screenPresets" label-key="label"
-                   placeholder="screenPresets" class="w-full md:w-56"/>
+                   placeholder="screenPresets" class="w-full md:w-56" :ui="{ content: 'z-60' }" />
     </div>
     <div class="rtcConfigItem">
       <label>screen frameRate</label>
       <USelect v-model="rtcStore.screenFrameRateValue" :items="screenFrameRateOption"
-               placeholder="screenFrameRateOption" class="w-full md:w-56"/>
+               placeholder="screenFrameRateOption" class="w-full md:w-56" :ui="{ content: 'z-60' }" />
     </div>
     <UButton color="neutral" :icon="piIcon('send')" @click="reconnect" :label="t('save')" />
   </div>

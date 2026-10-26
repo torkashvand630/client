@@ -122,6 +122,8 @@ const sortableCols = computed(() =>
   </div>
 </template>
 
-<style scoped>
-
+<style >
+td{
+  overflow: hidden!important;
+}
 </style>

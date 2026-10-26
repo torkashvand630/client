@@ -24,6 +24,20 @@
       </UButton>
     </UDropdownMenu>-->
   </div>
+<!--  <UTooltip :text="recorder.isActive ? 'Recording… open recorder' : 'Record meeting (MP4)'">
+    <UButton
+        size="sm"
+        :color="recorder.isActive ? 'error' : 'neutral'"
+        :variant="recorder.isActive ? 'soft' : 'outline'"
+        :icon="recorder.state === 'paused' ? 'i-lucide-pause' : 'i-lucide-circle-dot'"
+        label="Record"
+        :class="recorder.state === 'recording' && 'animate-pulse'"
+        aria-label="Open recorder"
+        @click="recorderOpen = true"
+    />
+  </UTooltip>
+
+  <RecorderPanel v-model:open="recorderOpen" />-->
 </template>
 
 <script setup>
@@ -40,8 +54,12 @@ import {useRoom} from "@/room/composables/useRoom.ts";
 import {AllPodRegistry, podRegistry} from "@/room/layout/podRegistry.ts";
 import IconArrow from "@/assets/icon/iconArrow.vue";
 import appData from "@/plugins/appData.js";
-
-
+import {useRecorderStore} from "@/room/record/local/recorder.js";
+import RecorderPanel from "@/room/record/local/RecorderPanel.vue";
+import {useDiagramStore} from "@/room/diagram/diagramStore.js";
+import {useOfficeFileStore} from "@/room/file/office/officeFileStore.js";
+const recorder = useRecorderStore()
+const recorderOpen = ref(false)
 const {layout} = useRoom()
 
 const us = useUsersStore();
@@ -57,7 +75,16 @@ function havePerm(p  ){
   }
   return true
 }
-
+function enablePod(p  ){
+  let enabled = true;
+  if( p === 'diagram'){
+    if(!useDiagramStore().model.enable) enabled = false;
+  }
+  if( p === 'officeFile'){
+    if(!useOfficeFileStore().officeFileDto.enable)  enabled= false;
+  }
+  return enabled
+}
 /* ---------------- layout menu ---------------- */
 const layoutItems = ref([]);
 const layoutMenuItems = computed(() => legacyMenuItems(layoutItems.value));
@@ -99,8 +126,9 @@ const buildPodsMenu = () => {
   AllPodRegistry.forEach((pod) => {
 
         if (!pod.showInMenu) return;
-        if(!havePerm(pod.type)) return;
 
+        if(!havePerm(pod.type)) return;
+        if(!enablePod(pod.type)) return;
         const b = {
           label: t(pod.title),
           icon: pod.icon,

@@ -19,6 +19,14 @@ const fileService = {
     }
     fileStore.files = tmp;
   },
+  getFileById(id: number): FileModel | null {
+    const store = useFileStore();
+    // @ts-ignore
+     let f = store.files.find(f => f.ID === id);
+     if (!f) return null;
+
+    return f as FileModel;
+  }
 };
 
 export default fileService;

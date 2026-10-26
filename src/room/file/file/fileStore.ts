@@ -11,5 +11,10 @@ export const useFileStore = defineStore('file', {
   },
   actions: {
     increment() {},
+    getFileById(id: string) {
+      const x = () => {
+        
+      }
+    }
   },
 });

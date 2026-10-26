@@ -1,5 +1,5 @@
 <template>
-  <div class="card">
+  <div   style="max-width: 300px">
 
     <div class="fileUploaddescription">
       <p>{{ t('office_upload_allow_file') }}</p>

@@ -97,7 +97,9 @@ const simpleWb = {
         //simpleWb.wb.resetViewport()
         const docId = m.docId
         const fileId = m.fileId
-        const file = useFileStore().files[fileId] // fileService.list[fileId];
+        const file = fileService.getFileById(fileId) // useFileStore().files[fileId] // fileService.list[fileId];
+        console.log(file);
+        if(!file) return;
         wbService.activeFile = file as any
         store.activeFile = file as any
         store.pageSelected = Number(docId)

@@ -1,5 +1,5 @@
 <template>
-  <div class="card">
+  <div class="fileUploadPanel" style="max-width: 300px">
 
     <div class="p-2">
       <p>{{ t('upload_allow_file') }} </p>

@@ -8,6 +8,7 @@ import ActionMenu from "@/room/components/toolbar/actionMenu.vue";
 import RtcToolbar from "@/room/webrtc/rtcToolbar.vue";
 import StageMenuBtn from "@/room/components/toolbar/stageMenuBtn.vue";
 import ToolbarMainSection from "@/room/components/toolbar/ToolbarMainSection.vue";
+import MeetTitle from "@/room/components/toolbar/meetTitle.vue";
 
 //const { meeting, attendees, chat, layout, leave, endMeeting } = useRoom()
 
@@ -19,7 +20,7 @@ import ToolbarMainSection from "@/room/components/toolbar/ToolbarMainSection.vue
       <toolbar-main-section/>
       <stage-menu-btn />
       <rtc-toolbar />
-
+      <meet-title/>
       <action-menu />
     </div>
   </div>

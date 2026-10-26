@@ -2,6 +2,7 @@
 <template>
   <div class="sideBarMenu" style="padding: 10px">
     <template v-if="useDashUserStore().user.Role">
+      <div class="sideMenuTitle">{{t('adminMenu')}}</div>
       <UNavigationMenu
           orientation="vertical"
           :items="adminItems"
@@ -9,12 +10,12 @@
           class="w-full"
       />
     </template>
-
+    <div class="sideMenuTitle">{{t('userMenu')}}</div>
     <UNavigationMenu
         orientation="vertical"
         :items="userItems"
         :label="t('userMenu')"
-        class="w-full mt-8"
+        class="w-full "
     />
   </div>
 </template>
@@ -146,3 +147,9 @@ function toItems(menu) {
 const adminItems = computed(() => toItems(adminMenu));
 const userItems = computed(() => toItems(userMenu));
 </script>
+<style scoped>
+.sideMenuTitle{
+margin-top: 20px;
+  margin-bottom: 7px;
+}
+</style>

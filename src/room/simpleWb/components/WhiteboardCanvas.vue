@@ -70,6 +70,8 @@ onMounted(async () => {
   // Track the container rather than the window: the canvas is laid out by CSS
   // and can change size without a window resize (e.g. mobile URL bar collapse).
   observer = new ResizeObserver((entries) => {
+    console.log('resize_0', board.value)
+    console.log('resize_1', entries[0])
     const box = entries[0]?.contentRect
     if (!box || !board.value) return
     board.value.resize(box.width, box.height)

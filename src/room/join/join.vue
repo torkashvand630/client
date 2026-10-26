@@ -34,11 +34,11 @@ function joinByNewUser() {
 
 <template>
 
-  <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden joinPage">
+  <div style="" class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden joinPage" >
     <div class="flex flex-col items-center justify-center">
       <div style="border-radius: 56px; padding: 0.3rem;">
         <div class="w-full flex flex-col joinPanel py-5 px-8 sm:px-20"
-             style="border-radius: 12px;min-height: 500px;min-width: 400px;justify-content: center">
+             style="border-radius: 12px;min-height: 500px;min-width: 400px;justify-content: center;max-width: 550px;align-items: center">
           <div class="text-center mb-8">
 
             <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">
@@ -54,9 +54,9 @@ function joinByNewUser() {
               {{ t(joinStore.message) }}
             </p>
           </div>
-          <div>
+          <div style="min-width: 350px">
             <form @submit.prevent="submit"  >
-            <div v-if="joinStore.showFormInput && joinStore.showJoinBtn" class="flex flex-col gap-6 " >
+            <div v-if="joinStore.showFormInput && joinStore.showJoinBtn" class="flex flex-col gap-6 " style="" >
 
               <URadioGroup
                   v-model="joinStore.param.role"
