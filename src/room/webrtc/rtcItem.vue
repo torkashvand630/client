@@ -27,7 +27,7 @@
             {{  props.item.w > 90 ? props.item.name : '..'   }}
           </span>
 
-          <UButton v-if="props.item.videoTrack" :color="props.item.isPin ? 'info' : '' " variant="ghost" small :icon="piIcon('bookmark')" @click="pinBtnClick" />
+          <UButton v-if="props.item.videoTrack" :color="props.item.isPin ? 'info' : '' " variant="ghost" small icon="lucide:bookmark" @click="pinBtnClick" />
         </div>
 
 

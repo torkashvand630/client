@@ -494,6 +494,13 @@ export const reactionIcons: Record<number, string> = {
   8: 'lucide:face-slightly-frowning',
   9: 'lucide:circle-question-mark',
   10: 'lucide:coffee',
+  11: 'emojione-v1:squinting-face-with-tongue',
+  12:'emojione-v1:grinning-face',
+  13:'emojione-v1:beaming-face-with-smiling-eyes',
+  14:'emojione-v1:growing-heart',
+  15:'emojione-v1:reverse-victory-hand',
+  16:'emojione-v1:question-mark',
+
 }
 
 /** Ordered reaction ids, for rendering the reaction pickers. */
