@@ -1,17 +1,22 @@
 @import 'tailwindcss';
+@import "/public/Webfonts/dastkhat.css";
 @custom-variant dark (&:where(.dark, .dark *));
-@font-face {
+/*@font-face {
     font-family: 'Vazir';
     src: url('../../../fonts/Vazir.eof') format('eot'), url('../../../fonts/Vazir-Bold.eof') format('eot'), url('../../../fonts/Vazir.woff') format('woff'), url('../../../fonts/Vazir-bold.woff') format('woff');
-}
-body , .Vue-Toastification__toast-body .h1{
+}*/
+/*body , .Vue-Toastification__toast-body .h1{
     font-family: "Vazir",  sans-serif !important;
+}*/
+body , .Vue-Toastification__toast-body .h1{
+    font-family: var(--font-dastkhat),  sans-serif !important;
 }
 .edgeless-editor-container * {
     font-family: "Vazir"!important;
 }
 body {
     font-size: 12px;
+
 }
 .Vue-Toastification__toast-body{
     font-size: 13px;
