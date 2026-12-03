@@ -260,7 +260,8 @@ const redoTooltip = computed(() =>
   <UDropdownMenu
       :items="fileItems"
       :content="{ side: 'bottom', align: 'end' }"
-      :ui="{ content: 'w-60 max-w-[95vw]' }"
+      :ui="{ content: 'w-60 max-w-[95vw] z-200' }"
+      portal="#simpleWb_box"
   >
     <UButton
         color="neutral"

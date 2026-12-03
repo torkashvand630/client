@@ -19,6 +19,7 @@
   <USelect size="sm" v-model="wbStore.pageSelected" :items="wbStore.getPageList"
            class="w-14" arrow="false"
            variant="soft"
+           portal="#simpleWb_box"
            :disabled="!us.perm.board || wbStore.tmpDisable"
            @update:model-value="pageSelect()"
   />

@@ -8,6 +8,8 @@ import {useBasicToast} from "src/ui/myToast/basicToastStore.ts";
 import {rtcRoom} from "src/room/webrtc/rtcRoom.ts";
 import {joinRoom} from "src/room/join/joinRoom.ts";
 import {useChatStore} from "src/room/chat/chatStore.ts";
+import {useSimpleWbStore} from "@/room/wb/simpleWbStore.ts";
+import {useWhiteboardStore} from "@/room/wb/stores/whiteboard.ts";
 //import manager from "src/room/whiteboard/manager.ts";
 //import hhh from "zzzzz/blocksuite/helper/hhh.ts";
 //import wbBridge from "src/room/wbBridge/wbBridge.ts";
@@ -139,6 +141,8 @@ const signal = {
     onSignalDisconnect: () => {
         hub.renderMeetData = false;
         useJoinStore().connectionState.wsConnected = false;
+        useSimpleWbStore().manualEdit = false;
+        useWhiteboardStore().readOnly = true;
         //manager.setReadOnly();
         useChatStore().resetPrivateChanel()
         hub.messageQueue = [];

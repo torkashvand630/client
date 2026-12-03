@@ -134,19 +134,20 @@ const heading = computed(() => {
     <div class="stylebar-controls app-scroll-x">
       <!-- Stroke / ink colour -->
       <div v-if="showStroke" class="control">
-        <UPopover v-model:open="strokeOpen" :content="{ side: 'top', align: 'start' }">
+        <UPopover portal="#simpleWb_box"  v-model:open="strokeOpen" :content="{ side: 'top', align: 'start' }">
           <button
             id="stroke-swatch"
             type="button"
             class="swatch-trigger"
+            portal="#simpleWb_box"
             :aria-label="`Stroke colour ${style.stroke}`"
           >
             <span class="swatch-chip" :style="{ background: style.stroke }" />
 <!--          <UIcon :name="PaletteIcon" class="size-[13px]" />-->
           </button>
 
-          <template #content>
-            <div class="palette-panel">
+          <template   portal="#simpleWb_box" #content>
+            <div   portal="#simpleWb_box" class="palette-panel">
               <div class="palette" role="group" aria-label="Stroke colour">
                 <button
                   v-for="color in SWATCHES"
@@ -183,6 +184,7 @@ const heading = computed(() => {
           :items="strokeWidths"
           label-key="label"
           value-key="value"
+          portal="#simpleWb_box"
           @update:model-value="patch({ strokeWidth: $event })"
         />
          
@@ -195,6 +197,7 @@ const heading = computed(() => {
           id="brush-width"
           class="w-20"
           variant="soft"
+          portal="#simpleWb_box"
           data-testid="brush-width"
           :model-value="style.brushWidth"
           :items="brushWidths"
@@ -211,6 +214,7 @@ const heading = computed(() => {
           id="stroke-style"
           class="w-18"
           variant="soft"
+          portal="#simpleWb_box"
           :model-value="style.strokeStyle"
           :items="strokeStyles"
           label-key="label"
@@ -282,6 +286,7 @@ const heading = computed(() => {
             :model-value="style.fontFamily"
             :items="fontFamilies"
             label-key="label"
+            portal="#simpleWb_box"
             value-key="value"
             @update:model-value="patch({ fontFamily: $event })"
           />
@@ -292,6 +297,7 @@ const heading = computed(() => {
             id="font-size"
             class="w-18"
             variant="soft"
+            portal="#simpleWb_box"
             :model-value="style.fontSize"
             :items="fontSizes"
             label-key="label"
@@ -334,6 +340,7 @@ const heading = computed(() => {
           class="style-control"
           :model-value="style.eraserWidth"
           :items="eraserWidths"
+          portal="#simpleWb_box"
           label-key="label"
           value-key="value"
           @update:model-value="patch({ eraserWidth: $event })"

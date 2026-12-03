@@ -90,6 +90,7 @@ const simpleWb = {
     },
     getSelectDoc(m: SimpleWbMessage, msg: SyncMessage) {
         console.log(m)
+        return;
         const store = useSimpleWbStore()
         store.manualEdit = false
         if (!simpleWb.wb) return;

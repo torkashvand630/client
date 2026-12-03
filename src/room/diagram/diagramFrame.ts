@@ -24,7 +24,7 @@ const diagramFrame = {
         }, false);
     },
     parse(m: any) {
-        console.log(m);
+      //  console.log(m);
 
         if (!m.type) return;
         switch (m.type) {

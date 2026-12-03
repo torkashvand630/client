@@ -25,6 +25,7 @@ import simpleWb from "@/room/simpleWb/simpleWb.ts";
 import {useSimpleNoteStore} from "@/room/note/simpleNpteStore.ts";
 import linkService from "@/room/weblink/linkService.ts";
 import qaService from "@/room/weblink/qaService.ts";
+import wb from "src/room/wb/wb.ts"
 
 
 
@@ -167,7 +168,7 @@ const hub: {
         diagram.parse(m.message.value);
         break;
       case 'SimpleWbMessage':
-        simpleWb.parse(m.message.value);
+        wb.parse(m.message.value);
         break;
       case 'NoteMsg':
         useSimpleNoteStore().parse(m.message.value);

@@ -20,6 +20,8 @@ import playerPod from "src/room/player/playerPod.vue"
 import noteCom from "../note/noteCom.vue";
 import LinksPod from "../weblink/LinksPod.vue";
 import QaPod from "../weblink/QaPod.vue";
+import wbKonva from "../konvaWb/wbKonva.vue";
+import wbBody from "src/room/wb/wbBody.vue"
 // import simpleNote from "../note/simpleNote.vue";
 // import noteIndex from "../note/pages/noteIndex.vue";
 
@@ -32,7 +34,7 @@ console.log(props);
 
 const podComponents: Record<PodType, Component> = {
   empty: EmptyPodPanel,
-  whiteboard: wb,
+  whiteboard: wbBody,
   video: webrtcWraper,
   files: file,
   links: LinksPod,

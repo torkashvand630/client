@@ -10,10 +10,11 @@ import { createPinia } from 'pinia'
 // @ts-ignore
 import App from "./App.vue";
 import router from './router/index';
-import { registerSW } from 'virtual:pwa-register'
+//import { registerSW } from 'virtual:pwa-register'
 import {registerCustomSW} from "src/plugins/registerCustomSW.ts";
 import Toast, {type PluginOptions } from "vue-toastification";
 import ui from '@nuxt/ui/vue-plugin';
+import VueKonva from 'vue-konva'
 
 console.log('start22')
 
@@ -33,5 +34,6 @@ const pinia = createPinia()
 const app = createApp(App).use(router);
 app.use(Toast, options);
 app.use(ui)
+app.use(VueKonva)
 app.use(pinia)
 app.mount("#app");
