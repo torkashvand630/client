@@ -24,7 +24,7 @@ import {type MessageRequest, MessageRequestSchema} from "@/model/messaging_pb.ts
 import signalHelper from "@/room/plugins/signalHelper.ts";
 import {create} from "@bufbuild/protobuf";
 import {useUsersStore} from "@/room/users/usersStore.ts";
-
+import { fx } from '../utils/effects'
 const STORAGE_KEY = 'miroflow_board_v1'
 const CHANNEL_NAME = 'miroflow_collab_channel_v1'
 
@@ -37,7 +37,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   const lastShapeGroupTool = ref<ShapeGroupTool>('rectangle')
   const readOnly = ref<boolean>(true)
   const syncViewportEnabled = ref<boolean>(true)
-  const isDark = ref<boolean>(false)
+  //const isDark = ref<boolean>(false)
 
   // Default drawing styles for newly created tools (editable directly from PropertyPanel when a tool is selected!)
   const defaultStyle = ref({
@@ -102,12 +102,9 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   })
 
   const selectedObjects = computed(() => {
-    const  m = selectedIds.value
+    return selectedIds.value
       .map((id) => objectsMap.value.get(id))
       .filter((o): o is BoardObject => Boolean(o))
-    // console.warn('selectedObjects' , m)
-    // console.warn("selectedIds" , selectedIds)
-    return m
   })
 
   const canUndo = computed(() => !readOnly.value && undoStack.value.length > 0)
@@ -124,7 +121,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   })
 
   // Theme initialization & toggling
-  function initTheme() {
+/*  function initTheme() {
     const saved = localStorage.getItem('miroflow_theme')
     if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       setDarkMode(true)
@@ -141,7 +138,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
 
   function toggleDarkMode() {
     setDarkMode(!isDark.value)
-  }
+  }*/
 
   function toggleReadOnly() {
     readOnly.value = !readOnly.value
@@ -374,7 +371,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
 
   // BroadcastChannel Initialization & Sync
   function initCollaboration() {
-    initTheme()
+    //initTheme()
 
     // Load saved board from localStorage first
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -402,15 +399,15 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       }
 
       // Announce arrival & request latest board state from active peers
-      postSync({
-        type: 'presence:hello',
-        senderId: currentUser.value.id,
-        user: cloneObject(currentUser.value)
-      })
-      postSync({
-        type: 'board:request-sync',
-        senderId: currentUser.value.id
-      })
+      // postSync({
+      //   type: 'presence:hello',
+      //   senderId: currentUser.value.id,
+      //   user: cloneObject(currentUser.value)
+      // })
+      // postSync({
+      //   type: 'board:request-sync',
+      //   senderId: currentUser.value.id
+      // })
     }
 
     window.addEventListener('beforeunload', handleUnload)
@@ -427,10 +424,10 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function handleUnload() {
-    postSync({
-      type: 'presence:leave',
-      senderId: currentUser.value.id
-    })
+    // postSync({
+    //   type: 'presence:leave',
+    //   senderId: currentUser.value.id
+    // })
   }
 
   function destroyCollaboration() {
@@ -444,10 +441,10 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function postSync(msg: SyncMessage) {
-    if(msg.type=="presence:cursor")
-      return;
+   /* if(msg.type=="presence:cursor")
+      return;*/
 
-    console.log(msg)
+    console.error(msg.type)
 
    // if(useSimpleWbStore().getReadOnly) return;
     let jj = JSON.stringify(msg)
@@ -463,7 +460,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
         case: 'SimpleWbMessage' ,
       }
     })
-     console.log(messQ2)
+     //console.log(messQ2)
     signalHelper.send(messQ2)
     //  console.log(payload)
     if (1) return;
@@ -503,7 +500,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
         delete remoteCursors.value[msg.senderId]
         break
       }
-      case 'board:request-sync': {
+      /*case 'board:request-sync': {
         // Respond with current objects and our presence
         postSync({
           type: 'presence:hello',
@@ -518,7 +515,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
           })
         }
         break
-      }
+      }*/
       case 'board:full-sync': {
         // Merge remote objects by updatedAt without destroying local undo stack
         const merged = new Map<string, BoardObject>()
@@ -531,8 +528,9 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
             merged.set(remObj.id, remObj)
           }
         }
-        objects.value = Array.from(merged.values())
-        persistLocal()
+        //objects.value = Array.from(merged.values())
+        objects.value = Array.from(msg.objects)
+        //persistLocal()
         break
       }
       case 'board:patch': {
@@ -574,6 +572,14 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
           map.set(liveObj.id, liveObj)
         }
         objects.value = Array.from(map.values())
+        break
+      }
+      case 'laser:point': {
+        if (msg.end) {
+          fx.endLaserStroke(msg.senderId)
+        } else {
+          fx.addLaserPoint(msg.senderId, msg.color, msg.x, msg.y)
+        }
         break
       }
       case 'viewport:sync': {
@@ -618,7 +624,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     })
     return;
 
-    //if (!channel) return
+   /* if (!channel) return
     try {
       channel.postMessage({
         type: 'board:live',
@@ -636,7 +642,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
         objects: objs,
         deletes: dels.length > 0 ? dels : undefined
       })
-    }
+    }*/
   }
 
   function broadcastLiveEvent(
@@ -656,10 +662,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
         pendingLiveObjects.delete(d)
       }
     }
-   // return
-   /* flushPendingLiveEvent()
-    //ggggg
-    return*/
+
     const now = Date.now()
     const elapsed = now - lastLiveSentAt
     if (force || elapsed >= 16) {
@@ -667,6 +670,22 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     } else if (liveFlushTimer === null) {
       liveFlushTimer = window.setTimeout(flushPendingLiveEvent, Math.max(4, 16 - elapsed))
     }
+  }
+
+  // Broadcast laser-pointer samples so every tab sees the same fading trail
+  let lastLaserSentAt = 0
+  function broadcastLaser(worldX: number, worldY: number, end = false) {
+    const t = Date.now()
+    if (!end && t - lastLaserSentAt < 16) return
+    lastLaserSentAt = t
+    postSync({
+      type: 'laser:point',
+      senderId: currentUser.value.id,
+      color: currentUser.value.color,
+      x: Math.round(worldX * 10) / 10,
+      y: Math.round(worldY * 10) / 10,
+      end
+    })
   }
 
   // Broadcast live cursor position (throttled naturally by caller or lightweight)
@@ -1294,15 +1313,15 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   function regenerateIdentity() {
     const next = generateRandomUser()
     currentUser.value = {
-      id: currentUser.value.id, // keep session id so own undo stack stays linked
+      id: useUsersStore().me.id,// currentUser.value.id, // keep session id so own undo stack stays linked
       name: next.name,
       color: next.color
     }
-    postSync({
-      type: 'presence:hello',
-      senderId: currentUser.value.id,
-      user: cloneObject(currentUser.value)
-    })
+    // postSync({
+    //   type: 'presence:hello',
+    //   senderId: currentUser.value.id,
+    //   user: cloneObject(currentUser.value)
+    // })
   }
 
   // Watch syncViewport toggle: when turned on, push current viewport to peers
@@ -1322,7 +1341,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     lastShapeGroupTool,
     readOnly,
     syncViewportEnabled,
-    isDark,
+    //isDark,
     defaultStyle,
     viewport,
     stageSize,
@@ -1342,8 +1361,8 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
 
     initCollaboration,
     destroyCollaboration,
-    setDarkMode,
-    toggleDarkMode,
+    // setDarkMode,
+    // toggleDarkMode,
     toggleReadOnly,
     setTool,
     setViewport,
@@ -1352,6 +1371,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     fitAllToScreen,
     broadcastCursor,
     broadcastLiveEvent,
+    broadcastLaser,
     postSync,
     getNextZIndex,
     beginHistoryTransaction,

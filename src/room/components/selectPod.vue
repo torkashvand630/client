@@ -9,7 +9,7 @@ import users from "../users/users.vue";
 import webrtcWraper from "../webrtc/webrtcWraper.vue";
 import type {PodType} from "@/room/types/pod.ts";
 import file from '@/room/file/file/file.vue'
-import  wb from 'src/room/simpleWb/wb.vue'
+//import  wb from 'src/room/simpleWb/wb.vue'
 import officeFile from "@/room/file/office/officeFile.vue";
 import quiz from "src/room/quiz/quiz.vue"
 import diagramCom from "../diagram/diagramCom.vue";
@@ -20,7 +20,7 @@ import playerPod from "src/room/player/playerPod.vue"
 import noteCom from "../note/noteCom.vue";
 import LinksPod from "../weblink/LinksPod.vue";
 import QaPod from "../weblink/QaPod.vue";
-import wbKonva from "../konvaWb/wbKonva.vue";
+//import wbKonva from "../konvaWb/wbKonva.vue";
 import wbBody from "src/room/wb/wbBody.vue"
 // import simpleNote from "../note/simpleNote.vue";
 // import noteIndex from "../note/pages/noteIndex.vue";

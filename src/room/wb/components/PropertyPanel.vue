@@ -12,7 +12,7 @@
     <div
       class="flex items-center flex-wrap gap-1 px-2 py-1.5 rounded-xl border backdrop-blur-xl shadow-lg max-w-[94vw]"
       :class="[
-        store.isDark
+        isDarkMode
           ? 'bg-slate-900/95 border-slate-700/90 text-slate-100 shadow-black/50'
           : 'bg-white/96 border-slate-200 text-slate-800 shadow-slate-900/12'
       ]"
@@ -44,7 +44,7 @@
         <template #content>
           <div
             class="p-2 rounded-xl border shadow-lg w-44"
-            :class="store.isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
+            :class="isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               {{ isText ? 'Text Color' : 'Fill Color' }}
@@ -93,7 +93,7 @@
         <template #content>
           <div
             class="p-2 rounded-xl border shadow-lg w-44"
-            :class="store.isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
+            :class="isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Header Banner
@@ -135,7 +135,7 @@
         <template #content>
           <div
             class="p-2 rounded-xl border shadow-lg w-44"
-            :class="store.isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
+            :class="isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Stroke Color
@@ -181,7 +181,7 @@
           <div
             id="dropdown-stroke-sizes"
             class="p-1.5 rounded-xl border shadow-lg min-w-[136px] flex flex-col gap-0.5"
-            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <div class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Stroke Size
@@ -195,7 +195,7 @@
               :class="[
                 Math.round(currentStrokeWidth) === size
                   ? 'bg-indigo-600 text-white'
-                  : store.isDark
+                  : isDarkMode
                     ? 'hover:bg-slate-800 text-slate-200'
                     : 'hover:bg-slate-100 text-slate-700'
               ]"
@@ -229,7 +229,7 @@
           <div
             id="dropdown-typography"
             class="p-2.5 rounded-xl border shadow-lg w-52 flex flex-col gap-2.5"
-            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <!-- Font Size Section -->
             <div>
@@ -247,7 +247,7 @@
                   :class="[
                     currentFontSize === fs
                       ? 'bg-indigo-600 text-white'
-                      : store.isDark
+                      : isDarkMode
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -290,7 +290,7 @@
                   :class="[
                     currentAlign === 'left'
                       ? 'bg-indigo-600 text-white'
-                      : store.isDark
+                      : isDarkMode
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -306,7 +306,7 @@
                   :class="[
                     currentAlign === 'center'
                       ? 'bg-indigo-600 text-white'
-                      : store.isDark
+                      : isDarkMode
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -322,7 +322,7 @@
                   :class="[
                     currentAlign === 'right'
                       ? 'bg-indigo-600 text-white'
-                      : store.isDark
+                      : isDarkMode
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -395,7 +395,7 @@
         id="connector-inspector-controls"
         class="flex items-center gap-0.5 px-1 border-l border-slate-200 dark:border-slate-700"
       >
-        <UTooltip    text="pointerAtBeginning (Start Arrowhead)">
+        <UTooltip text="pointerAtBeginning (Start Arrowhead)">
           <button
             id="btn-pointer-beginning"
             type="button"
@@ -403,7 +403,7 @@
             :class="[
               connectorPointerBeginning
                 ? 'bg-indigo-600 text-white'
-                : store.isDark
+                : isDarkMode
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -422,7 +422,7 @@
             :class="[
               connectorPointerEnding
                 ? 'bg-indigo-600 text-white'
-                : store.isDark
+                : isDarkMode
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -441,7 +441,7 @@
             :class="[
               connectorCurved
                 ? 'bg-indigo-600 text-white'
-                : store.isDark
+                : isDarkMode
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -459,7 +459,7 @@
             :class="[
               connectorDashed
                 ? 'bg-indigo-600 text-white'
-                : store.isDark
+                : isDarkMode
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -484,7 +484,7 @@
         <template #content>
           <div
             class="px-3 py-2 rounded-xl border shadow-lg w-44 flex items-center gap-2"
-            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <span class="text-[11px] font-medium shrink-0">Opacity</span>
             <input
@@ -521,7 +521,7 @@
             <div
               id="dropdown-layer-order"
               class="p-1.5 rounded-xl border shadow-lg min-w-[162px] flex flex-col gap-0.5"
-              :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+              :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
             >
               <div class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Layer Order
@@ -530,7 +530,7 @@
                 id="btn-bring-front"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('front')"
               >
                 <BringToFront class="w-3.5 h-3.5 text-indigo-500" />
@@ -540,7 +540,7 @@
                 id="btn-bring-forward"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('forward')"
               >
                 <ArrowUp class="w-3.5 h-3.5 text-indigo-500" />
@@ -550,7 +550,7 @@
                 id="btn-send-backward"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('backward')"
               >
                 <ArrowDown class="w-3.5 h-3.5 text-slate-500" />
@@ -560,7 +560,7 @@
                 id="btn-send-back"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('back')"
               >
                 <SendToBack class="w-3.5 h-3.5 text-slate-500" />
@@ -619,7 +619,9 @@ import {
 import { useWhiteboardStore } from '../stores/whiteboard'
 import type { BoardObject, CardObject, ConnectorObject, TextAlign, ToolType } from '../types/whiteboard'
 import { getObjectWorldBounds } from '../utils/geometry'
+import {useUiLayout} from "src/stores/useUiLayout";
 
+const {  isDarkMode} = useUiLayout();
 const emit = defineEmits<{
   (e: 'edit-field', payload: { id: string; field: 'caption' | 'card-title' | 'card-body' | 'text' }): void
 }>()
@@ -737,7 +739,7 @@ const currentFill = computed(() => {
   if (isToolPresetMode.value) {
     if (store.activeTool === 'card' && store.defaultStyle.fill === '#e0e7ff') return '#ffffff'
     if (store.activeTool === 'text' && store.defaultStyle.fill === '#e0e7ff') {
-      return store.isDark ? '#f8fafc' : '#0f172a'
+      return isDarkMode ? '#f8fafc' : '#0f172a'
     }
     return store.defaultStyle.fill || '#ffffff'
   }

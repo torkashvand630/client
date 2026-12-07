@@ -4,11 +4,12 @@
     ref="containerRef"
     class="relative w-full h-full overflow-hidden select-none"
     :class="[
-      store.isDark ? 'bg-slate-950' : 'bg-slate-50',
+      isDarkMode ? 'bg-slate-950' : 'bg-slate-50',
       cursorClass
     ]"
     :style="dotGridStyle"
     @contextmenu.prevent
+    @pointerleave="onWorkspacePointerLeave"
   >
     <!-- Konva Infinite Stage -->
     <v-stage
@@ -142,7 +143,7 @@
                 text: obj.caption || '',
                 fontSize: obj.fontSize || 15,
                 fontFamily: 'Inter, system-ui, sans-serif',
-                fill: obj.textColor || (store.isDark ? '#f8fafc' : '#1e293b'),
+                fill: obj.textColor || (isDarkMode ? '#f8fafc' : '#1e293b'),
                 align: obj.align || 'center',
                 verticalAlign: 'middle',
                 wrap: 'word',
@@ -318,7 +319,7 @@
               text: isEditingField(obj.id, 'text') ? '' : (obj.text || 'Text'),
               fontSize: obj.fontSize || 20,
               fontFamily: obj.fontFamily || 'Inter, system-ui, sans-serif',
-              fill: obj.fill || (store.isDark ? '#f8fafc' : '#0f172a'),
+              fill: obj.fill || (isDarkMode ? '#f8fafc' : '#0f172a'),
               align: obj.align || 'left',
               opacity: obj.opacity ?? 1,
               draggable: canDragObject(obj.id)
@@ -494,6 +495,9 @@
       </v-layer>
     </v-stage>
 
+    <!-- Screen-space FX overlay: laser trails + eraser effects -->
+    <FxOverlay />
+
     <!-- Inline HTML Textarea Overlay for editing Shape Caption, Card Title/Body, or Text -->
     <div
       v-if="inlineEditor"
@@ -516,6 +520,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useWhiteboardStore } from '../stores/whiteboard'
+import FxOverlay from './FxOverlay.vue'
+import { fx } from '../utils/effects'
 import type {
   AnchorSide,
   BoardObject,
@@ -535,7 +541,9 @@ import {
   isConnectableObject,
   uid
 } from '../utils/geometry'
+import {useUiLayout} from "src/stores/useUiLayout";
 
+const {  isDarkMode} = useUiLayout();
 const store = useWhiteboardStore()
 
 const containerRef = ref<HTMLElement | null>(null)
@@ -565,6 +573,7 @@ let panStartViewport = { x: 0, y: 0 }
 let creatingId: string | null = null
 let createStartWorld = { x: 0, y: 0 }
 let isErasing = false
+let isLasering = false
 let erasedInStroke = new Set<string>()
 
 const marqueeBox = ref<{ x: number; y: number; width: number; height: number } | null>(null)
@@ -635,7 +644,7 @@ const dotGridStyle = computed(() => {
   while (step < 12) step *= 2
   while (step > 64) step /= 2
 
-  const dotColor = store.isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.28)'
+  const dotColor = isDarkMode ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.28)'
   const dotRadius = Math.max(1, Math.min(2, 1.35 * Math.sqrt(store.viewport.scale)))
   const bgPosX = ((store.viewport.x % step) + step) % step
   const bgPosY = ((store.viewport.y % step) + step) % step
@@ -652,6 +661,7 @@ const cursorClass = computed(() => {
   if (isSpacePressed.value || store.activeTool === 'hand' || store.readOnly) return 'cursor-grab'
   if (store.activeTool === 'select') return 'cursor-default'
   if (store.activeTool === 'text') return 'cursor-text'
+  if (store.activeTool === 'eraser' || store.activeTool === 'laser') return 'cursor-none'
   return 'cursor-crosshair'
 })
 
@@ -913,7 +923,14 @@ function onObjectPointerDown(e: any, obj: BoardObject) {
     e.cancelBubble = true
     isErasing = true
     erasedInStroke = new Set([obj.id])
-    store.deleteObjects([obj.id], true)
+    const ptrO = getStagePointerScreen()
+    if (ptrO) {
+      fx.setPointer(ptrO.x, ptrO.y)
+      fx.setPressed(true)
+      const wp = screenToWorld(ptrO.x, ptrO.y)
+      fx.addRipple(wp.x, wp.y, isDarkMode ? '#fda4af' : '#e11d48')
+    }
+    eraseWithEffect([obj.id])
     return
   }
 
@@ -994,7 +1011,19 @@ function handlePointerDown(e: any) {
   if (store.activeTool === 'eraser') {
     isErasing = true
     erasedInStroke = new Set()
+    fx.setPointer(ptr.x, ptr.y)
+    fx.setPressed(true)
+    fx.addRipple(worldPt.x, worldPt.y, isDarkMode ? '#fda4af' : '#e11d48')
+    fx.addSweep(worldPt.x, worldPt.y)
     eraseAtWorldPoint(worldPt)
+    return
+  }
+
+  // 3b. Laser Pointer: ephemeral glowing trail that fades away on its own (nothing is stored)
+  if (store.activeTool === 'laser') {
+    isLasering = true
+    fx.setPointer(ptr.x, ptr.y)
+    pushLaserPoint(worldPt.x, worldPt.y)
     return
   }
 
@@ -1004,12 +1033,12 @@ function handlePointerDown(e: any) {
       e.evt.preventDefault()
     }
     const id = uid('text')
-    const defaultTextFill =
-      store.defaultStyle.fill && store.defaultStyle.fill !== 'transparent' && store.defaultStyle.fill !== '#e0e7ff'
+    const defaultTextFill = 'green'
+    /*  store.defaultStyle.fill && store.defaultStyle.fill !== 'transparent' && store.defaultStyle.fill !== '#e0e7ff'
         ? store.defaultStyle.fill
-        : store.isDark
+        : isDarkMode
           ? '#f8fafc'
-          : '#0f172a'
+          : '#0f172a'*/
     const textObj: TextObject = {
       id,
       type: 'text',
@@ -1209,12 +1238,22 @@ function handlePointerMove(e: any) {
   const worldPt = screenToWorld(ptr.x, ptr.y)
   store.broadcastCursor(worldPt.x, worldPt.y)
 
+  // Tool cursors + laser trail
+  if (store.activeTool === 'eraser' || store.activeTool === 'laser') {
+    fx.setPointer(ptr.x, ptr.y)
+  }
+  if (isLasering && store.activeTool === 'laser') {
+    pushLaserPoint(worldPt.x, worldPt.y)
+    return
+  }
+
   // Highlight magnetic anchor when hovering with connector tool
   if (store.activeTool === 'connector' && !creatingId) {
     snapTarget.value = findSnapAnchorAtWorld(worldPt)
   }
 
   if (isErasing && store.activeTool === 'eraser') {
+    fx.addSweep(worldPt.x, worldPt.y)
     eraseAtWorldPoint(worldPt)
     return
   }
@@ -1293,7 +1332,7 @@ function handlePointerMove(e: any) {
     return
   }
 
-  if (current.type === 'pen' || current.type === 'brush') {
+ /* if (current.type === 'pen' || current.type === 'brush') {
     const relX = worldPt.x - current.x
     const relY = worldPt.y - current.y
     const pts = current.points
@@ -1307,43 +1346,56 @@ function handlePointerMove(e: any) {
       store.objects[idx] = nextStroke
       store.broadcastLiveEvent('draw', [nextStroke])
     }
+  }*/
+
+  if (current.type === 'pen' || current.type === 'brush') {
+    const relX = Number((worldPt.x - current.x).toFixed(2))
+    const relY =Number((worldPt.y - current.y).toFixed(2))
+    const pts = current.points
+    const lastX = Number(pts[pts.length - 2].toFixed(2))
+    const lastY =Number( pts[pts.length - 1].toFixed(2))
+    if (Math.hypot(relX - lastX, relY - lastY) >= 1.5 / store.viewport.scale) {
+      const nextStroke: FreehandObject = {
+        ...current,
+        points: [...pts, relX, relY]
+      }
+      store.objects[idx] = nextStroke
+      store.broadcastLiveEvent('draw', [nextStroke])
+    }
   }
 }
 
 function handlePointerUp() {
-  //console.log('handlePointerUp')
   if (isPanning.value) {
     isPanning.value = false
     return
   }
- // console.log('handlePointerUp 1')
+
   if (isErasing) {
     isErasing = false
     erasedInStroke.clear()
+    fx.setPressed(false)
+    return
+  }
+
+  if (isLasering) {
+    endLaserStroke()
     return
   }
 
   if (marqueeStartWorld && marqueeBox.value) {
-   // console.log('handlePointerUp 3')
     const box = marqueeBox.value
     if (box.width > 3 || box.height > 3) {
-      //console.log('handlePointerUp 3-1')
       const hits = store.sortedObjects
         .filter((obj) => boxesIntersect(box, getObjectWorldBounds(obj, store.objectsMap)))
         .map((o) => o.id)
-      //console.log('hits',hits)
-      store.selectedIds = Array.from(new Set([...store.selectedIds, ...hits]))
-      let g = store.selectedIds
-      //console.log('selectedIds =', store.selectedIds)
       setTimeout(()=>{
-        //console.log('selectedIds_1 =', store.selectedIds)
-        //console.log('selectedIds_2 =', g)
-        store.selectedIds = g
+        store.selectedIds = Array.from(new Set([...store.selectedIds, ...hits]))
       })
+
     }
     marqueeStartWorld = null
     marqueeBox.value = null
-   // console.log('handlePointerUp 4')
     return
   }
 
@@ -1423,8 +1475,65 @@ function eraseAtWorldPoint(worldPt: { x: number; y: number }) {
     }
   }
   if (toDelete.length > 0) {
-    store.deleteObjects(toDelete, true)
+    eraseWithEffect(toDelete)
   }
+}
+
+// Eraser effect: snapshot each object, fade/blur it out as a "ghost", scatter particles, then delete for real
+function eraseWithEffect(ids: string[]) {
+  const vp = store.viewport
+  const particleColorFallback = isDarkMode ? '#cbd5e1' : '#64748b'
+  for (const id of ids) {
+    const obj = store.objectsMap.get(id)
+    if (!obj) continue
+    const bounds = getObjectWorldBounds(obj, store.objectsMap)
+    const color =
+      (obj.type === 'pen' || obj.type === 'brush' || obj.type === 'line' || obj.type === 'connector'
+        ? obj.stroke
+        : obj.fill && obj.fill !== 'transparent'
+          ? obj.fill
+          : obj.stroke) || particleColorFallback
+    const area = Math.max(1, bounds.width * bounds.height * vp.scale * vp.scale)
+    const count = Math.round(Math.min(90, Math.max(12, Math.sqrt(area) / 3)))
+    fx.burstInRect(bounds, color && color !== 'transparent' ? color : particleColorFallback, count, vp.scale)
+
+    // Snapshot the live Konva node (screen-space pixels) for the dissolve ghost
+    const node = nodeRefs.get(id)
+    if (node && typeof node.toCanvas === 'function') {
+      try {
+        const box = node.getClientRect()
+        if (box.width > 1 && box.height > 1 && box.width < 4000 && box.height < 4000) {
+          const cv = node.toCanvas({ pixelRatio: 1 }) as HTMLCanvasElement
+          fx.addGhost(cv, (box.x - vp.x) / vp.scale, (box.y - vp.y) / vp.scale, box.width / vp.scale, box.height / vp.scale)
+        }
+      } catch {
+        // snapshot is purely cosmetic
+      }
+    }
+  }
+  store.deleteObjects(ids, true)
+}
+
+// Laser pointer helpers
+function pushLaserPoint(wx: number, wy: number) {
+  fx.addLaserPoint(store.currentUser.id, store.currentUser.color, wx, wy)
+  store.broadcastLaser(wx, wy)
+}
+
+function endLaserStroke() {
+  if (!isLasering) return
+  isLasering = false
+  fx.endLaserStroke(store.currentUser.id)
+  store.broadcastLaser(0, 0, true)
+}
+
+function onWorkspacePointerLeave() {
+  if (isLasering) endLaserStroke()
+  if (isErasing) {
+    isErasing = false
+    erasedInStroke.clear()
+  }
+  fx.hidePointer()
 }
 
 // ============================================================================
@@ -1964,7 +2073,7 @@ function openInlineEditor(
   let initialValue = ''
   let textAlign = 'center'
   let fontSizePx = 15 * scale
-  let bg = store.isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)'
+  let bg = isDarkMode ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)'
   let color = '#0f172a'
   let fontWeight = '500'
 
@@ -2010,8 +2119,8 @@ function openInlineEditor(
     initialValue = obj.text || ''
     textAlign = obj.align || 'left'
     fontSizePx = (obj.fontSize || 20) * scale
-    color = obj.fill || (store.isDark ? '#f8fafc' : '#0f172a')
-    bg = store.isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)'
+    color = obj.fill || (isDarkMode ? '#f8fafc' : '#0f172a')
+    bg = isDarkMode ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)'
   }
 
   inlineEditor.value = {
@@ -2269,6 +2378,7 @@ function handleKeyDown(e: KeyboardEvent) {
     else if (k === 'p') store.setTool('pen')
     else if (k === 'b') store.setTool('brush')
     else if (k === 'e') store.setTool('eraser')
+    else if (k === 'x') store.setTool('laser')
   }
 }
 
@@ -2289,7 +2399,6 @@ onMounted(() => {
         width: containerRef.value.clientWidth || window.innerWidth,
         height: containerRef.value.clientHeight || window.innerHeight
       }
-      console.log(store.stageSize)
     }
     updateDims()
     resizeObserver = new ResizeObserver(updateDims)

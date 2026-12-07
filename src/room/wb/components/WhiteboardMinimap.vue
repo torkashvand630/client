@@ -11,36 +11,28 @@
       v-if="expanded"
       class="rounded-2xl border backdrop-blur-xl shadow-xl overflow-hidden transition-colors"
       :class="[
-        store.isDark
+        isDarkMode
           ? 'bg-slate-900/92 border-slate-700/80 shadow-black/45'
           : 'bg-white/95 border-slate-200/90 shadow-slate-900/12'
       ]"
     >
       <div
         class="flex items-center justify-between px-2.5 py-1 border-b text-[10px] font-semibold uppercase tracking-wider"
-        :class="store.isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'"
+        :class="isDarkMode ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'"
       >
         <span class="flex items-center gap-1">
           <MapIcon class="w-3 h-3 text-indigo-500" />
           Minimap
         </span>
         <div class="flex items-center gap-1.5">
-          <button
-            id="btn-minimap-header-fit"
-            type="button"
-            class="hover:text-indigo-500 transition-colors"
-            title="Fit All Elements to Screen"
-            @click="store.fitAllToScreen()"
-          >
-            <Maximize2 class="w-3 h-3" />
-          </button>
+
           <button
             type="button"
             class="hover:text-indigo-500 transition-colors"
             title="Minimize Minimap"
             @click="expanded = false"
           >
-            <Minimize2 class="w-3 h-3" />
+            <X class="w-3 h-3" />
           </button>
         </div>
       </div>
@@ -75,7 +67,7 @@
     <div
       class="flex items-center gap-1 px-2 py-1 rounded-xl border backdrop-blur-xl shadow-lg"
       :class="[
-        store.isDark
+        isDarkMode
           ? 'bg-slate-900/92 border-slate-700/80 text-slate-200'
           : 'bg-white/95 border-slate-200/90 text-slate-700'
       ]"
@@ -150,16 +142,18 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Map as MapIcon, Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-vue-next'
+import { Map as MapIcon, Maximize2, Minimize2, ZoomIn, ZoomOut , Minimize , X} from 'lucide-vue-next'
 import { useWhiteboardStore } from '../stores/whiteboard'
 import { getConnectorPoints, getObjectWorldBounds } from '../utils/geometry'
+import {useUiLayout} from "src/stores/useUiLayout";
 
+const {  isDarkMode} = useUiLayout();
 const store = useWhiteboardStore()
 
 const MAP_W = 196
 const MAP_H = 132
 
-const expanded = ref(true)
+const expanded = ref(false)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const mapWrapRef = ref<HTMLDivElement | null>(null)
 
@@ -243,7 +237,7 @@ function drawMinimap() {
   ctx.scale(dpr, dpr)
 
   // Subtle background
-  ctx.fillStyle = store.isDark ? '#0f172a' : '#f8fafc'
+  ctx.fillStyle = isDarkMode ? '#0f172a' : '#f8fafc'
   ctx.fillRect(0, 0, MAP_W, MAP_H)
 
   const proj = minimapProjection.value
@@ -288,7 +282,7 @@ function drawMinimap() {
       ctx.fillStyle =
         obj.fill && obj.fill !== 'transparent'
           ? obj.fill
-          : store.isDark
+          : isDarkMode
             ? '#334155'
             : '#cbd5e1'
       ctx.strokeStyle = obj.stroke && obj.stroke !== 'transparent' ? obj.stroke : '#6366f1'
@@ -371,7 +365,7 @@ function onPointerUp(e: PointerEvent) {
 }
 
 watch(
-  () => [store.objects, store.viewport, store.isDark, store.remoteCursors, expanded.value],
+  () => [store.objects, store.viewport, isDarkMode, store.remoteCursors, expanded.value],
   () => {
     requestAnimationFrame(drawMinimap)
   },

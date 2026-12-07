@@ -59,6 +59,7 @@
   <!--      <div style="flex-grow: 1 !important;"></div>-->
 
   <!--      <wb-action-menu />-->
+  <div style="flex-grow: 1 !important;"></div>
   <UTooltip :text="t('full_screen')" :content="{ side: 'bottom' }">
     <UButton color="neutral" variant="ghost"
              size="sm"
@@ -68,6 +69,7 @@
 
     </UButton>
   </UTooltip>
+  <toolbar-extra/>
 
   <!-- Replaces PrimeVue's `ConfirmPopup` / `confirm.require()` for the
        "reset this page" flow. -->
@@ -106,6 +108,7 @@ import WbActionMenu from "src/room/simpleWb/wbActionMenu.vue";
 import {wbService} from "@/room/wb/wbService.ts";
 import {getPod} from "@/room/layout/podRegistry.ts";
 import {useLayoutMStore} from "@/room/layout/layout.store.ts";
+import ToolbarExtra from "@/room/wb/components/toolbarExtra.vue";
 
 const toast = useToast();
 const t = useLocalStore().get;

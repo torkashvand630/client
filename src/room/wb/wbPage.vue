@@ -5,7 +5,7 @@
 
       id="whiteboard-app"
       class="relative w-screen h-screen overflow-hidden"
-      :class="store.isDark ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'"
+      :class="isDarkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'"
     >
       <!-- Top Whiteboard Toolbar -->
       <WhiteboardToolbar
@@ -27,7 +27,7 @@
         id="status-hud"
         class="fixed bottom-4 left-4 z-30 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs backdrop-blur-xl shadow-md transition-colors"
         :class="[
-          store.isDark
+          isDarkMode
             ? 'bg-slate-900/88 border-slate-700/80 text-slate-300'
             : 'bg-white/92 border-slate-200/90 text-slate-600'
         ]"
@@ -66,7 +66,7 @@
           role="status"
           class="fixed bottom-16 left-4 z-50 px-3.5 py-2 rounded-xl border shadow-lg text-xs backdrop-blur-xl flex items-center gap-2"
           :class="[
-            store.isDark
+            isDarkMode
               ? 'bg-slate-900/95 border-slate-700 text-slate-100'
               : 'bg-white/95 border-slate-200 text-slate-800'
           ]"
@@ -101,10 +101,14 @@ import PropertyPanel from './components/PropertyPanel.vue'
 import WhiteboardMinimap from './components/WhiteboardMinimap.vue'
 import { useWhiteboardStore } from './stores/whiteboard'
 import "src/room/wb/assets/main.css"
+import wb from "@/room/wb/wb.ts";
+import {useUiLayout} from "src/stores/useUiLayout";
+
+const {  isDarkMode} = useUiLayout();
 const store = useWhiteboardStore()
 const canvasRef = ref<InstanceType<typeof WhiteboardCanvas> | null>(null)
 
-const peerCount = computed(() => Object.keys(store.remoteCursors).length)
+//const peerCount = computed(() => Object.keys(store.remoteCursors).length)
 
 const banner = ref<{ title: string; description?: string; color?: 'success' | 'error' | 'info' } | null>(null)
 let bannerTimer: number | null = null
@@ -139,6 +143,7 @@ function handleEditField(payload: { id: string; field: 'caption' | 'card-title' 
 
 onMounted(() => {
   store.initCollaboration()
+  wb.canvasRef= canvasRef
 })
 
 onBeforeUnmount(() => {

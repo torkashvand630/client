@@ -12,6 +12,7 @@ export type ToolType =
   | 'pen'
   | 'brush'
   | 'eraser'
+  | 'laser'
 
 export type ShapeGroupTool = 'rectangle' | 'ellipse' | 'diamond' | 'triangle' | 'line'
 
@@ -185,6 +186,15 @@ export type SyncMessage =
       action: LiveEventAction
       objects: BoardObject[]
       deletes?: string[]
+    }
+  | {
+      // Ephemeral laser-pointer trail sample (never persisted, auto-fades on every peer)
+      type: 'laser:point'
+      senderId: string
+      color: string
+      x: number // world X
+      y: number // world Y
+      end?: boolean // true when the stroke was released
     }
   | {
       type: 'viewport:sync'

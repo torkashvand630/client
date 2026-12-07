@@ -15,10 +15,12 @@ import {DecompressBlob} from "@/room/simpleWb/util.ts";
 import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 import {useWhiteboardStore} from "@/room/wb/stores/whiteboard.ts";
 import {ms} from "@nuxt/ui/locale";
+import {ref} from "vue";
+import WhiteboardCanvas from "@/room/wb/components/WhiteboardCanvas.vue";
 
 //const transport: Transport
 const wb = {
-
+    canvasRef : ref<InstanceType<typeof WhiteboardCanvas> | null>(null),
     async connect() {
         const r = resolveConnectionConfig()
         console.log(r)
@@ -115,6 +117,7 @@ const wb = {
         const f = wbService.activeFile;
         console.log(f)
         const wbStore= useWhiteboardStore()
+        wbStore.readOnly=true
         wbStore.handleRemoteMessage(msg)
         wbStore.fitAllToScreen()
 
