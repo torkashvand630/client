@@ -17,6 +17,7 @@ import {useWhiteboardStore} from "@/room/wb/stores/whiteboard.ts";
 import {ms} from "@nuxt/ui/locale";
 import {ref} from "vue";
 import WhiteboardCanvas from "@/room/wb/components/WhiteboardCanvas.vue";
+import {viewportService} from "@/room/wb/viewportService.ts";
 
 //const transport: Transport
 const wb = {
@@ -38,6 +39,9 @@ const wb = {
                 break;
             case simpleWbMessageType.changeEditor:
                 wbService.getChangeEditor(m)
+                break;
+            case simpleWbMessageType.viewportMess:
+                viewportService.getFromServer(m)
                 break;
             default:
                 console.error('message Not Fond simpleWbMessage type "' + m.type + '"');
@@ -66,7 +70,7 @@ const wb = {
             }
             const m2 = JSON.parse(m.data);
             const msg = m2 as SyncMessage
-              console.log(msg)
+            //  console.log(msg)
             if (!msg || typeof msg !== 'object' || m.sender === useUsersStore().me.id) return
             switch (msg.type) {
                 case  "board:full-sync":
@@ -82,7 +86,7 @@ const wb = {
 
     },
     handleBasicMessage(m: SyncMessage) {
-        console.log(m)
+       // console.log(m)
         const store= useWhiteboardStore()
 
         store.handleRemoteMessage(m)
@@ -96,9 +100,11 @@ const wb = {
     },
     getSelectDoc(m: SimpleWbMessage, msg: SyncMessage) {
         console.log(m)
+        viewportService.disableSendViewport = true;
 
         const store = useSimpleWbStore()
         store.manualEdit = false
+        store.tmpDisable= true
         // if (!wb.wb) return;
         // wb.wb.setTool('pan')
         //simpleWb.wb.resetViewport()
@@ -117,9 +123,24 @@ const wb = {
         const f = wbService.activeFile;
         console.log(f)
         const wbStore= useWhiteboardStore()
-        wbStore.readOnly=true
+
         wbStore.handleRemoteMessage(msg)
-        wbStore.fitAllToScreen()
+
+        setTimeout(()=>{
+            store.tmpDisable = false
+            viewportService.disableSendViewport = false
+        },1000)
+        setTimeout(()=>{
+           // viewportService.setByBound(300 , 300 , 1000 , 800)
+        },3000)
+        const  v = m.viewport
+        if(v){
+            useSimpleWbStore().viewportOwner= v.userId
+            viewportService.serverViewport= v
+            if(v.active  && useSimpleWbStore().syncMyViewportWithEditor) viewportService.setServerViewport()
+            else  wbStore.fitAllToScreen()
+
+        }
 
         /*if (f.ID == 0) {
             this.wb.handleMessage(msg).then(() => {

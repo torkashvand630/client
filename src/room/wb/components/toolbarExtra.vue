@@ -12,19 +12,23 @@ const store = useWhiteboardStore()
 const exportMenuOpen = ref(false)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 function onExportPngClick(){
-  const dataUrl = wb.canvasRef.value?.exportAsPng()
-  if (!dataUrl) {
-    //pushNotification({ title: 'Export Failed', description: 'Canvas is not ready.', color: 'error' })
-    return
-  }
-  const a = document.createElement('a')
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
-  a.href = dataUrl
-  a.download = `miroflow-board-${stamp}.png`
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  //pushNotification({ title: 'Exported PNG', description: 'High-resolution PNG image downloaded.', color: 'success' })
+  //useWhiteboardStore().fitAllToScreen()
+  setTimeout(()=>{
+    const dataUrl = wb.canvasRef.value?.exportAsPng()
+    if (!dataUrl) {
+      //pushNotification({ title: 'Export Failed', description: 'Canvas is not ready.', color: 'error' })
+      return
+    }
+    const a = document.createElement('a')
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
+    a.href = dataUrl
+    a.download = `miroflow-board-${stamp}.png`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    //pushNotification({ title: 'Exported PNG', description: 'High-resolution PNG image downloaded.', color: 'success' })
+  },0)
+
 }
 
 function onExportJsonClick(){
@@ -78,7 +82,7 @@ function onClearBoardClick(){
 </script>
 
 <template>
-  <UPopover v-model:open="exportMenuOpen" portal="#wbBox" :content="{ side: 'bottom', align: 'end', sideOffset: 8 }">
+  <UPopover v-model:open="exportMenuOpen" portal="#wbBox"    :ui="{ content: 'z-51' }" :content="{ side: 'bottom', align: 'end', sideOffset: 8  }">
     <UTooltip text="Export PNG / JSON or Import JSON">
       <UButton
           id="btn-io-menu"
@@ -94,7 +98,7 @@ function onClearBoardClick(){
 
     <template #content>
       <div
-          class="p-1.5 rounded-xl min-w-[196px] flex flex-col gap-0.5 border shadow-lg"
+          class="p-1.5 rounded-xl min-w-[196px] flex flex-col gap-0.5 border shadow-lg  "
           :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
       >
         <button

@@ -1,36 +1,44 @@
 <template>
   <aside
-    id="whiteboard-minimap"
-    aria-label="Canvas Minimap and Zoom Controls"
-    class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-2 pointer-events-auto"
-    @mousedown.stop
-    @touchstart.stop
+      id="whiteboard-minimap"
+      aria-label="Canvas Minimap and Zoom Controls"
+      class="fixed bottom-4 right-4 z-5 flex flex-col items-end gap-2 pointer-events-auto  "
+      @mousedown.stop
+      @touchstart.stop
   >
     <!-- Collapsible Minimap Card -->
     <div
-      v-if="expanded"
-      class="rounded-2xl border backdrop-blur-xl shadow-xl overflow-hidden transition-colors"
-      :class="[
-        isDarkMode
+        v-if="expanded"
+        class="rounded-2xl border backdrop-blur-xl shadow-xl overflow-hidden transition-colors"
+        :class="[
+        store.isDark
           ? 'bg-slate-900/92 border-slate-700/80 shadow-black/45'
           : 'bg-white/95 border-slate-200/90 shadow-slate-900/12'
       ]"
     >
       <div
-        class="flex items-center justify-between px-2.5 py-1 border-b text-[10px] font-semibold uppercase tracking-wider"
-        :class="isDarkMode ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'"
+          class="flex items-center justify-between px-2.5 py-1 border-b text-[10px] font-semibold uppercase tracking-wider"
+          :class="store.isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'"
       >
         <span class="flex items-center gap-1">
           <MapIcon class="w-3 h-3 text-indigo-500" />
           Minimap
         </span>
         <div class="flex items-center gap-1.5">
-
+<!--          <button-->
+<!--              id="btn-minimap-header-fit"-->
+<!--              type="button"-->
+<!--              class="hover:text-indigo-500 transition-colors"-->
+<!--              title="Fit All Elements to Screen"-->
+<!--              @click="store.fitAllToScreen()"-->
+<!--          >-->
+<!--            <Maximize2 class="w-3 h-3" />-->
+<!--          </button>-->
           <button
-            type="button"
-            class="hover:text-indigo-500 transition-colors"
-            title="Minimize Minimap"
-            @click="expanded = false"
+              type="button"
+              class="hover:text-indigo-500 transition-colors"
+              title="Minimize Minimap"
+              @click="expanded = false"
           >
             <X class="w-3 h-3" />
           </button>
@@ -39,47 +47,47 @@
 
       <!-- Interactive Minimap Canvas -->
       <div
-        ref="mapWrapRef"
-        class="relative cursor-grab active:cursor-grabbing touch-none"
-        :style="{ width: `${MAP_W}px`, height: `${MAP_H}px` }"
-        @pointerdown="onPointerDown"
-        @pointermove="onPointerMove"
-        @pointerup="onPointerUp"
-        @pointercancel="onPointerUp"
+          ref="mapWrapRef"
+          class="relative cursor-grab active:cursor-grabbing touch-none"
+          :style="{ width: `${MAP_W}px`, height: `${MAP_H}px` }"
+          @pointerdown="onPointerDown"
+          @pointermove="onPointerMove"
+          @pointerup="onPointerUp"
+          @pointercancel="onPointerUp"
       >
         <canvas
-          ref="canvasRef"
-          :width="MAP_W * 2"
-          :height="MAP_H * 2"
-          class="w-full h-full block"
+            ref="canvasRef"
+            :width="MAP_W * 2"
+            :height="MAP_H * 2"
+            class="w-full h-full block"
         />
 
         <!-- Draggable Viewport Box Indicator (DOM overlay for crisp border + drag feedback) -->
         <div
-          id="minimap-viewport-box"
-          class="absolute border-2 border-indigo-500 bg-indigo-500/12 rounded-[3px] pointer-events-none shadow-sm"
-          :style="viewportBoxStyle"
+            id="minimap-viewport-box"
+            class="absolute border-2 border-indigo-500 bg-indigo-500/12 rounded-[3px] pointer-events-none shadow-sm"
+            :style="viewportBoxStyle"
         />
       </div>
     </div>
 
     <!-- Bottom Zoom Pill & Minimap Toggle -->
     <div
-      class="flex items-center gap-1 px-2 py-1 rounded-xl border backdrop-blur-xl shadow-lg"
-      :class="[
-        isDarkMode
+        class="flex items-center gap-1 px-2 py-1 rounded-xl border backdrop-blur-xl shadow-lg"
+        :class="[
+        store.isDark
           ? 'bg-slate-900/92 border-slate-700/80 text-slate-200'
           : 'bg-white/95 border-slate-200/90 text-slate-700'
       ]"
     >
       <UTooltip text="Zoom Out">
         <UButton
-          id="btn-zoom-out"
-          size="xs"
-          color="neutral"
-          variant="ghost"
-          square
-          @click="store.zoomBy(1 / 1.2)"
+            id="btn-zoom-out"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            square
+            @click="store.zoomBy(1 / 1.2)"
         >
           <ZoomOut class="w-3.5 h-3.5" />
         </UButton>
@@ -87,10 +95,10 @@
 
       <UTooltip text="Click to Reset Zoom to 100%">
         <button
-          id="btn-zoom-reset"
-          type="button"
-          class="px-1.5 py-0.5 text-xs font-mono font-semibold rounded hover:bg-slate-100 dark:hover:bg-slate-800 min-w-[48px] text-center"
-          @click="store.resetViewport()"
+            id="btn-zoom-reset"
+            type="button"
+            class="px-1.5 py-0.5 text-xs font-mono font-semibold rounded hover:bg-slate-100 dark:hover:bg-slate-800 min-w-[48px] text-center"
+            @click="store.resetViewport()"
         >
           {{ Math.round(store.viewport.scale * 100) }}%
         </button>
@@ -98,12 +106,12 @@
 
       <UTooltip text="Zoom In">
         <UButton
-          id="btn-zoom-in"
-          size="xs"
-          color="neutral"
-          variant="ghost"
-          square
-          @click="store.zoomBy(1.2)"
+            id="btn-zoom-in"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            square
+            @click="store.zoomBy(1.2)"
         >
           <ZoomIn class="w-3.5 h-3.5" />
         </UButton>
@@ -113,12 +121,12 @@
 
       <UTooltip text="Fit All Elements to Screen">
         <UButton
-          id="btn-fit-screen"
-          size="xs"
-          color="neutral"
-          variant="ghost"
-          square
-          @click="store.fitAllToScreen()"
+            id="btn-fit-screen"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            square
+            @click="store.fitAllToScreen()"
         >
           <Maximize2 class="w-3.5 h-3.5" />
         </UButton>
@@ -126,12 +134,12 @@
 
       <UTooltip :text="expanded ? 'Hide Minimap' : 'Show Minimap'">
         <UButton
-          id="btn-toggle-minimap"
-          size="xs"
-          :color="expanded ? 'primary' : 'neutral'"
-          :variant="expanded ? 'soft' : 'ghost'"
-          square
-          @click="expanded = !expanded"
+            id="btn-toggle-minimap"
+            size="xs"
+            :color="expanded ? 'primary' : 'neutral'"
+            :variant="expanded ? 'soft' : 'ghost'"
+            square
+            @click="expanded = !expanded"
         >
           <MapIcon class="w-3.5 h-3.5" />
         </UButton>
@@ -142,12 +150,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Map as MapIcon, Maximize2, Minimize2, ZoomIn, ZoomOut , Minimize , X} from 'lucide-vue-next'
+import { Map as MapIcon, Maximize2, Minimize2, ZoomIn, ZoomOut , X } from 'lucide-vue-next'
 import { useWhiteboardStore } from '../stores/whiteboard'
 import { getConnectorPoints, getObjectWorldBounds } from '../utils/geometry'
-import {useUiLayout} from "src/stores/useUiLayout";
 
-const {  isDarkMode} = useUiLayout();
 const store = useWhiteboardStore()
 
 const MAP_W = 196
@@ -160,7 +166,7 @@ const mapWrapRef = ref<HTMLDivElement | null>(null)
 let isDraggingViewport = false
 
 // Current visible viewport in world coordinates
-const visibleWorldRect = computed(() => {
+ const visibleWorldRect = computed(() => {
   const s = store.viewport.scale
   return {
     x: -store.viewport.x / s,
@@ -226,6 +232,7 @@ const viewportBoxStyle = computed(() => {
 })
 
 function drawMinimap() {
+  if(!expanded) return
   const canvas = canvasRef.value
   if (!canvas || !expanded.value) return
   const ctx = canvas.getContext('2d')
@@ -237,7 +244,7 @@ function drawMinimap() {
   ctx.scale(dpr, dpr)
 
   // Subtle background
-  ctx.fillStyle = isDarkMode ? '#0f172a' : '#f8fafc'
+  ctx.fillStyle = store.isDark ? '#0f172a' : '#f8fafc'
   ctx.fillRect(0, 0, MAP_W, MAP_H)
 
   const proj = minimapProjection.value
@@ -280,11 +287,11 @@ function drawMinimap() {
       const rh = Math.max(2.5, b.height * proj.scale)
 
       ctx.fillStyle =
-        obj.fill && obj.fill !== 'transparent'
-          ? obj.fill
-          : isDarkMode
-            ? '#334155'
-            : '#cbd5e1'
+          obj.fill && obj.fill !== 'transparent'
+              ? obj.fill
+              : store.isDark
+                  ? '#334155'
+                  : '#cbd5e1'
       ctx.strokeStyle = obj.stroke && obj.stroke !== 'transparent' ? obj.stroke : '#6366f1'
       ctx.lineWidth = 1
 
@@ -365,11 +372,11 @@ function onPointerUp(e: PointerEvent) {
 }
 
 watch(
-  () => [store.objects, store.viewport, isDarkMode, store.remoteCursors, expanded.value],
-  () => {
-    requestAnimationFrame(drawMinimap)
-  },
-  { deep: true }
+    () => [store.objects, store.viewport, store.isDark, store.remoteCursors, expanded.value],
+    () => {
+      requestAnimationFrame(drawMinimap)
+    },
+    { deep: true }
 )
 
 onMounted(() => {

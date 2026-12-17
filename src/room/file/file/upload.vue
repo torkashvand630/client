@@ -45,7 +45,7 @@ import { piIcon } from '@/ui/icons.ts';
 const url = ref(appData.host + '/api/upload')
 const us = useUsersStore();
 const t = useLocalStore().get;
-let accepted=".jpg, .pdf, .png, .jpeg "
+let accepted=ref(".jpg, .pdf, .png, .jpeg ")
 const toast = useToast();
 
 const file = ref<File | null>(null);
@@ -107,9 +107,11 @@ function uploaded() {
   // })
 }
 onMounted(()=>{
+
   const setStore=useSettingsStore()
+  console.log(setStore.clientConfig);
   if(setStore.clientConfig.OfficeToPdfConvert){
-    accepted=accepted+ ", .docx, .doc, .odt, .txt, .rtf, .xml, .xlsx, .xls, .ods, .csv, .pptx, .ppt, .odp, .vsd, .odg, .html"
+    accepted.value = accepted.value + ", .docx, .doc, .odt, .txt, .rtf, .xml, .xlsx, .xls, .ods, .csv, .pptx, .ppt, .odp, .vsd, .odg, .html"
   }
   if(setStore.clientConfig.ExternalFileServer){
     url.value=setStore.clientConfig.ExternalFileServerUrl+'/api/upload';

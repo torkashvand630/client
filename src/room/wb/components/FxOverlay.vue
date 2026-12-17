@@ -11,9 +11,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useWhiteboardStore } from '../stores/whiteboard'
 import { fx } from '../utils/effects'
-import {useUiLayout} from "src/stores/useUiLayout";
 
-const {  isDarkMode} = useUiLayout();
 /**
  * Screen-space overlay that renders laser trails and eraser effects.
  * It only runs a requestAnimationFrame loop while something is animating.
@@ -45,7 +43,7 @@ function frame() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   const again = fx.draw(ctx, store.viewport, store.stageSize.width, store.stageSize.height, {
     tool: store.activeTool,
-    dark: !!isDarkMode,
+    dark: store.isDark,
     localUserId: store.currentUser.id,
     localColor: store.currentUser.color
   })
@@ -57,7 +55,7 @@ function wake() {
 }
 
 watch(() => [store.stageSize.width, store.stageSize.height], resize)
-watch(() => [store.activeTool, isDarkMode], wake)
+watch(() => [store.activeTool, store.isDark], wake)
 
 onMounted(() => {
   fx.onWake(wake)

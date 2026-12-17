@@ -1,9 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import type {
+  BoardNotice,
   BoardObject,
   CardObject,
+  ClipboardPayload,
   ConnectorObject,
+  FrameObject,
   HistoryAction,
   LiveEventAction,
   RemoteCursor,
@@ -16,7 +19,16 @@ import type {
   ViewportState,
   WhiteboardExportPayload
 } from '../types/whiteboard'
-import { cloneObject, generateRandomUser, getObjectWorldBounds, uid } from '../utils/geometry'
+import {
+  cloneObject,
+  generateRandomUser,
+  getConnectorPoints,
+  getFrameDescendants,
+  getObjectWorldBounds,
+  nextFrameTitle,
+  uid
+} from '../utils/geometry'
+
 import {useSimpleWbStore} from "@/room/wb/simpleWbStore.ts";
 import {type SimpleWbMessage, simpleWbMessageType} from "@/model/model_pb.ts";
 import {type MessageRequest, MessageRequestSchema} from "@/model/messaging_pb.ts";
@@ -25,8 +37,18 @@ import signalHelper from "@/room/plugins/signalHelper.ts";
 import {create} from "@bufbuild/protobuf";
 import {useUsersStore} from "@/room/users/usersStore.ts";
 import { fx } from '../utils/effects'
+import {usePanelStore} from "@/room/panelManager/panelStore.ts";
+import {useLayoutMStore} from "@/room/layout/layout.store.ts";
+import {viewportService} from "@/room/wb/viewportService.ts";
+
 const STORAGE_KEY = 'miroflow_board_v1'
 const CHANNEL_NAME = 'miroflow_collab_channel_v1'
+const CLIPBOARD_APP = 'miroflow'
+const CLIPBOARD_MAX_OBJECTS = 2000
+const PASTE_STEP = 24
+const VALID_OBJECT_TYPES = new Set([
+  'rectangle', 'ellipse', 'diamond', 'triangle', 'line', 'card', 'frame', 'connector', 'text', 'pen', 'brush'
+])
 
 export const useWhiteboardStore = defineStore('whiteboard', () => {
   // 1. User identity (unique per browser tab for realistic multi-tab collaboration!)
@@ -35,9 +57,24 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   // 2. UI Modes & Tooling
   const activeTool = ref<ToolType>('select')
   const lastShapeGroupTool = ref<ShapeGroupTool>('rectangle')
-  const readOnly = ref<boolean>(true)
+  const readOnly = computed(()=>{
+    let b = false;
+    if(useLayoutMStore().mainPod.type!='whiteboard') b = true
+    if(!useUsersStore().perm.board) b = true
+    if(!useSimpleWbStore().manualEdit) b = true
+    if(useSimpleWbStore().tmpDisable) b= true
+    if (b) {
+      selectedIds.value = []
+      editingState.value = null
+      activeTool.value = 'hand'
+    } else {
+      activeTool.value = 'select'
+    }
+    return b
+  })
+  //ref<boolean>(true)
   const syncViewportEnabled = ref<boolean>(true)
-  //const isDark = ref<boolean>(false)
+  const isDark = ref<boolean>(true)
 
   // Default drawing styles for newly created tools (editable directly from PropertyPanel when a tool is selected!)
   const defaultStyle = ref({
@@ -45,6 +82,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     headerFill: '#4f46e5',
     stroke: '#4f46e5',
     strokeWidth: 2,
+    brushWidth: 8,
     opacity: 1,
     connectorOpacity: 0.5,
     fontSize: 16,
@@ -70,7 +108,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   // Inline text/caption/card editing target
   const editingState = ref<{
     objectId: string
-    field: 'caption' | 'text' | 'card-title' | 'card-body'
+    field: 'caption' | 'text' | 'card-title' | 'card-body' | 'frame-title'
   } | null>(null)
 
   // True while user is actively dragging/transforming objects on canvas (hides PropertyPanel to prevent DOM layout reflows)
@@ -140,7 +178,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     setDarkMode(!isDark.value)
   }*/
 
-  function toggleReadOnly() {
+  /*function toggleReadOnly() {
     readOnly.value = !readOnly.value
     if (readOnly.value) {
       selectedIds.value = []
@@ -149,7 +187,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     } else {
       activeTool.value = 'select'
     }
-  }
+  }*/
 
   function setTool(tool: ToolType) {
     if (readOnly.value && tool !== 'hand' && tool !== 'select') return
@@ -371,46 +409,48 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
 
   // BroadcastChannel Initialization & Sync
   function initCollaboration() {
+    objects.value = []
+   // return
     //initTheme()
 
     // Load saved board from localStorage first
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as WhiteboardExportPayload
-        if (Array.isArray(parsed.objects) && parsed.objects.length > 0) {
-          objects.value = parsed.objects
-        } else {
-          objects.value = createStarterObjects()
-          persistLocal()
-        }
-      } catch {
-        objects.value = createStarterObjects()
-      }
-    } else {
-      objects.value = createStarterObjects()
-      persistLocal()
-    }
+    // const raw = localStorage.getItem(STORAGE_KEY)
+    // if (raw) {
+    //   try {
+    //     const parsed = JSON.parse(raw) as WhiteboardExportPayload
+    //     if (Array.isArray(parsed.objects) && parsed.objects.length > 0) {
+    //       objects.value = parsed.objects
+    //     } else {
+    //       objects.value = createStarterObjects()
+    //       persistLocal()
+    //     }
+    //   } catch {
+    //     objects.value = createStarterObjects()
+    //   }
+    // } else {
+    //   objects.value = createStarterObjects()
+    //   persistLocal()
+    // }
 
-    if (typeof BroadcastChannel !== 'undefined') {
-      channel = new BroadcastChannel(CHANNEL_NAME)
-      channel.onmessage = (ev: MessageEvent<SyncMessage>) => {
-        handleRemoteMessage(ev.data)
-      }
+    // if (typeof BroadcastChannel !== 'undefined') {
+    //   channel = new BroadcastChannel(CHANNEL_NAME)
+    //   channel.onmessage = (ev: MessageEvent<SyncMessage>) => {
+    //     handleRemoteMessage(ev.data)
+    //   }
+    //
+    //   // Announce arrival & request latest board state from active peers
+    //   // postSync({
+    //   //   type: 'presence:hello',
+    //   //   senderId: currentUser.value.id,
+    //   //   user: cloneObject(currentUser.value)
+    //   // })
+    //   // postSync({
+    //   //   type: 'board:request-sync',
+    //   //   senderId: currentUser.value.id
+    //   // })
+    // }
 
-      // Announce arrival & request latest board state from active peers
-      // postSync({
-      //   type: 'presence:hello',
-      //   senderId: currentUser.value.id,
-      //   user: cloneObject(currentUser.value)
-      // })
-      // postSync({
-      //   type: 'board:request-sync',
-      //   senderId: currentUser.value.id
-      // })
-    }
-
-    window.addEventListener('beforeunload', handleUnload)
+   //window.addEventListener('beforeunload', handleUnload)
 
     // Prune stale remote cursors every 4 seconds
     cleanupTimer = window.setInterval(() => {
@@ -431,7 +471,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function destroyCollaboration() {
-    window.removeEventListener('beforeunload', handleUnload)
+    //window.removeEventListener('beforeunload', handleUnload)
     if (cleanupTimer) clearInterval(cleanupTimer)
     if (channel) {
       handleUnload()
@@ -441,10 +481,15 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function postSync(msg: SyncMessage) {
+    //ggggg
+    if(readOnly.value ) return;
+    if(msg.type=='board:patch'){
+      viewportService.viewportDomChang()
+    }
    /* if(msg.type=="presence:cursor")
       return;*/
 
-    console.error(msg.type)
+    //console.error(msg.type)
 
    // if(useSimpleWbStore().getReadOnly) return;
     let jj = JSON.stringify(msg)
@@ -460,7 +505,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
         case: 'SimpleWbMessage' ,
       }
     })
-     //console.log(messQ2)
+    // console.log(messQ2)
     signalHelper.send(messQ2)
     //  console.log(payload)
     if (1) return;
@@ -473,8 +518,9 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function handleRemoteMessage(msg: SyncMessage) {
-    if (!msg || msg.senderId === currentUser.value.id) return
-    console.log(msg)
+    if (!msg  ) return
+    //console.log(msg)
+
 
     switch (msg.type) {
       case 'presence:hello': {
@@ -518,7 +564,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       }*/
       case 'board:full-sync': {
         // Merge remote objects by updatedAt without destroying local undo stack
-        const merged = new Map<string, BoardObject>()
+       /* const merged = new Map<string, BoardObject>()
         for (const localObj of objects.value) {
           merged.set(localObj.id, localObj)
         }
@@ -527,13 +573,14 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
           if (!existing || remObj.updatedAt >= existing.updatedAt) {
             merged.set(remObj.id, remObj)
           }
-        }
+        }*/
         //objects.value = Array.from(merged.values())
         objects.value = Array.from(msg.objects)
         //persistLocal()
         break
       }
       case 'board:patch': {
+        console.error('hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh')
         console.log(msg)
         const map = new Map<string, BoardObject>()
         for (const o of objects.value) {
@@ -554,6 +601,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       }
       //ggggg
       case 'board:live': {
+
         // Ephemeral real-time streaming event (in-progress draw, drag, resize, rotate, live text edit)
         // Applies directly to reactive canvas state without persisting to localStorage or polluting undo stacks!
         const map = new Map<string, BoardObject>()
@@ -711,12 +759,16 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
 
   // Update viewport & optionally sync across tabs
   function setViewport(next: ViewportState, shouldBroadcast = true) {
+
     const clampedScale = Math.min(4, Math.max(0.12, next.scale))
     viewport.value = {
       x: next.x,
       y: next.y,
       scale: clampedScale
     }
+    viewportService.viewportDomChang()
+    return
+    //ggggg
     if (shouldBroadcast && syncViewportEnabled.value && !isApplyingRemoteViewport) {
       postSync({
         type: 'viewport:sync',
@@ -749,7 +801,9 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function fitAllToScreen() {
-    if (objects.value.length === 0) {
+    //fffff
+    const f = useSimpleWbStore().activeFile
+    if (objects.value.length === 0 && f.ID==0) {
       resetViewport()
       return
     }
@@ -766,6 +820,12 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       if (b.x + b.width > maxX) maxX = b.x + b.width
       if (b.y + b.height > maxY) maxY = b.y + b.height
     }
+     if(f.ID>0) {
+       minX=Math.min(0 , minX)
+       minY=Math.min(0 , minY)
+       maxX= Math.max(f.width , maxX)
+       maxY= Math.max(f.height, maxY)
+     }
 
     if (!isFinite(minX) || !isFinite(minY)) {
       resetViewport()
@@ -776,10 +836,10 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     const contentH = Math.max(80, maxY - minY)
 
     // Reserve padding for top toolbar and bottom minimap/HUD
-    const padLeft = 64
-    const padRight = 64
-    const padTop = 96
-    const padBottom = 72
+    const padLeft = 0
+    const padRight = 0
+    const padTop = 0
+    const padBottom = 0
 
     const availW = Math.max(200, stageSize.value.width - padLeft - padRight)
     const availH = Math.max(160, stageSize.value.height - padTop - padBottom)
@@ -843,6 +903,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   }
 
   function pushOwnHistory(action: HistoryAction) {
+
     undoStack.value.push(action)
     if (undoStack.value.length > 80) {
       undoStack.value.shift()
@@ -1086,10 +1147,484 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     }
   }
 
+  // ==========================================================================
+  // Frames
+  // ==========================================================================
+  function makeFrame(x: number, y: number, width: number, height: number, title?: string): FrameObject {
+    return {
+      id: uid('frame'),
+      type: 'frame',
+      x,
+      y,
+      width,
+      height,
+      rotation: 0,
+      fill:'transparent',// isDark.value ? '#1e293b' : '#ffffff',
+      stroke: isDark.value ? '#64748b' : '#94a3b8',
+      strokeWidth: 1.5,
+      opacity: 1,
+      title: title ?? nextFrameTitle(objects.value),
+      cornerRadius: 6,
+      zIndex: getNextZIndex(),
+      createdBy: currentUser.value.id,
+      updatedAt: Date.now()
+    }
+  }
+
+  /** Wrap the current selection in a new frame sized to fit it. */
+  function frameSelection() {
+    if (readOnly.value) return
+    const sel = selectedObjects.value
+    if (sel.length === 0) {
+      notify({ title: 'Nothing selected', description: 'Select objects to wrap in a frame.', color: 'info' })
+      return
+    }
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const o of sel) {
+      const b = getObjectWorldBounds(o, objectsMap.value)
+      minX = Math.min(minX, b.x)
+      minY = Math.min(minY, b.y)
+      maxX = Math.max(maxX, b.x + b.width)
+      maxY = Math.max(maxY, b.y + b.height)
+    }
+    if (!Number.isFinite(minX)) return
+    const pad = 40
+    const w = Math.max(160, maxX - minX + pad * 2)
+    const h = Math.max(120, maxY - minY + pad * 2)
+    const cx = (minX + maxX) / 2
+    const cy = (minY + maxY) / 2
+    const frame = makeFrame(cx - w / 2, cy - h / 2, w, h)
+    //frame.fill='red'
+    addObject(frame, true)
+    if (activeTool.value !== 'select') setTool('select')
+    selectedIds.value = [frame.id]
+    notify({
+      title: 'Frame created',
+      description: `${sel.length} object${sel.length === 1 ? '' : 's'} wrapped in "${frame.title}".`,
+      color: 'success'
+    })
+  }
+
+  /** Pan/zoom so an object (e.g. a frame) fills the screen. */
+  function zoomToObject(id: string) {
+    const o = objectsMap.value.get(id)
+    if (!o) return
+    const b = getObjectWorldBounds(o, objectsMap.value)
+    const titleExtra = o.type === 'frame' ? 36 : 0
+    const top = b.y - titleExtra
+    const contentW = Math.max(80, b.width)
+    const contentH = Math.max(80, b.height + titleExtra)
+    const padX = 64
+    const padTop = 96
+    const padBottom = 72
+    const availW = Math.max(200, stageSize.value.width - padX * 2)
+    const availH = Math.max(160, stageSize.value.height - padTop - padBottom)
+    const nextScale = Math.min(2, Math.max(0.12, Math.min(availW / contentW, availH / contentH)))
+    const cx = b.x + contentW / 2
+    const cy = top + contentH / 2
+    setViewport({
+      scale: nextScale,
+      x: padX + availW / 2 - cx * nextScale,
+      y: padTop + availH / 2 - cy * nextScale
+    })
+  }
+
+  // ==========================================================================
+  // Clipboard: copy / cut / paste (system clipboard as JSON text + in-memory fallback)
+  // ==========================================================================
+  const notice = ref<BoardNotice | null>(null)
+  let noticeSeq = 0
+  function notify(n: Omit<BoardNotice, 'id'>) {
+    notice.value = { ...n, id: ++noticeSeq }
+  }
+
+  let internalClipboard: ClipboardPayload | null = null
+  let lastPointerWorld: { x: number; y: number } | null = null
+  let lastPasteKey = 0
+  let pasteRepeat = 0
+
+  // Updated by the canvas on pointer move (plain variable: no reactivity cost)
+  function setPointerWorld(x: number, y: number) {
+    lastPointerWorld = { x, y }
+  }
+
+  function viewportCenterWorld() {
+    const vp = viewport.value
+    return {
+      x: (stageSize.value.width / 2 - vp.x) / vp.scale,
+      y: (stageSize.value.height / 2 - vp.y) / vp.scale
+    }
+  }
+
+  function buildClipboardPayload(): ClipboardPayload | null {
+    const selected = selectedObjects.value
+    if (selected.length === 0) return null
+    const map = objectsMap.value
+    // A copied frame carries everything inside it (recursively through nested frames)
+    const inside = getFrameDescendants(selectedIds.value, objects.value, map)
+    const ids = new Set([...selected, ...inside].map((o) => o.id))
+
+    // Connectors that link two copied objects travel with them
+    const implicit = objects.value.filter(
+      (o) =>
+        o.type === 'connector' &&
+        !ids.has(o.id) &&
+        o.fromId &&
+        o.toId &&
+        ids.has(o.fromId) &&
+        ids.has(o.toId)
+    )
+    const all = [...selected, ...inside, ...implicit].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+
+    const out = all.map((o) => {
+      const c = cloneObject(o)
+      if (c.type === 'connector') {
+        // Freeze live endpoints so a connector whose shape was not copied keeps its geometry
+        const pts = getConnectorPoints(c, map)
+        if (pts.length >= 4) {
+          c.startPoint = { x: pts[0], y: pts[1] }
+          c.endPoint = { x: pts[pts.length - 2], y: pts[pts.length - 1] }
+        }
+        if (!(c.fromId && ids.has(c.fromId))) c.fromId = null
+        if (!(c.toId && ids.has(c.toId))) c.toId = null
+      }
+      return c
+    })
+
+    return { app: CLIPBOARD_APP, kind: 'objects', version: 1, copiedAt: Date.now(), objects: out }
+  }
+
+  function isPoint(p: any): p is { x: number; y: number } {
+    return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y)
+  }
+
+  /** Validate untrusted clipboard data; returns null when nothing usable is inside. */
+  function sanitizeClipboardObjects(raw: unknown): BoardObject[] | null {
+    if (!Array.isArray(raw) || raw.length === 0 || raw.length > CLIPBOARD_MAX_OBJECTS) return null
+    const out: BoardObject[] = []
+    for (const item of raw) {
+      if (!item || typeof item !== 'object') continue
+      const o = item as any
+      if (!VALID_OBJECT_TYPES.has(o.type)) continue
+      if (o.type === 'connector') {
+        if (!isPoint(o.startPoint) || !isPoint(o.endPoint)) continue
+      } else if (!Number.isFinite(o.x) || !Number.isFinite(o.y)) {
+        continue
+      }
+      if ((o.type === 'line' || o.type === 'pen' || o.type === 'brush') && !Array.isArray(o.points)) continue
+      const c = cloneObject(o)
+      if (c.type === 'connector') {
+        c.x = Number.isFinite(c.x) ? c.x : 0
+        c.y = Number.isFinite(c.y) ? c.y : 0
+      }
+      if (c.type === 'frame') {
+        c.title = typeof c.title === 'string' ? c.title.slice(0, 200) : 'Frame'
+        c.rotation = 0
+      }
+      c.width = Number.isFinite(c.width) ? c.width : 100
+      c.height = Number.isFinite(c.height) ? c.height : 60
+      c.rotation = Number.isFinite(c.rotation) ? c.rotation : 0
+      c.opacity = Number.isFinite(c.opacity) ? c.opacity : 1
+      c.strokeWidth = Number.isFinite(c.strokeWidth) ? c.strokeWidth : 2
+      c.fill = typeof c.fill === 'string' ? c.fill : 'green'
+      c.stroke = typeof c.stroke === 'string' ? c.stroke : '#4f46e5'
+      c.zIndex = Number.isFinite(c.zIndex) ? c.zIndex : out.length + 1
+      out.push(c)
+    }
+    return out.length > 0 ? out : null
+  }
+
+  function parseClipboardText(text: string): BoardObject[] | null {
+    const t = text.trim()
+    if (!t.startsWith('{')) return null
+    try {
+      const parsed = JSON.parse(t)
+      if (parsed?.app !== CLIPBOARD_APP || parsed?.kind !== 'objects') return null
+      return sanitizeClipboardObjects(parsed.objects)
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Copy the current selection. Returns the clipboard text to hand to the system clipboard
+   * (used directly by the native 'copy' / 'cut' events), or null when nothing is selected.
+   */
+  function prepareCopy(): string | null {
+    const payload = buildClipboardPayload()
+    if (!payload) return null
+    internalClipboard = payload
+    return JSON.stringify(payload)
+  }
+
+  function cutSelected(): string | null {
+    if (readOnly.value) return null
+    const text = prepareCopy()
+    if (!text || !internalClipboard) return null
+    // Remove everything that was copied (frame contents + linking connectors included),
+    // otherwise cutting a frame would leave its contents behind and duplicate them on paste.
+    const ids = internalClipboard.objects.map((o) => o.id)
+    selectedIds.value = []
+    deleteObjects(ids, true)
+    return text
+  }
+
+  /** Paste already-validated objects as brand-new objects centred on `anchor`. */
+  function pasteObjects(source: BoardObject[], anchor: { x: number; y: number }, key = 0): number {
+    if (readOnly.value || source.length === 0) return 0
+
+    // Repeated pastes of the same clipboard cascade instead of stacking exactly
+    if (key && key === lastPasteKey) pasteRepeat++
+    else pasteRepeat = 0
+    lastPasteKey = key
+    const cascade = pasteRepeat * PASTE_STEP
+
+    // Bounding box of everything being pasted
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const o of source) {
+      if (o.type === 'connector') {
+        for (const p of [o.startPoint, o.endPoint]) {
+          minX = Math.min(minX, p.x)
+          minY = Math.min(minY, p.y)
+          maxX = Math.max(maxX, p.x)
+          maxY = Math.max(maxY, p.y)
+        }
+      } else {
+        const b = getObjectWorldBounds(o)
+        minX = Math.min(minX, b.x)
+        minY = Math.min(minY, b.y)
+        maxX = Math.max(maxX, b.x + b.width)
+        maxY = Math.max(maxY, b.y + b.height)
+      }
+    }
+    if (!Number.isFinite(minX)) return 0
+    const dx = anchor.x - (minX + maxX) / 2 + cascade
+    const dy = anchor.y - (minY + maxY) / 2 + cascade
+
+    const idMap = new Map<string, string>()
+    for (const o of source) idMap.set(o.id, uid(o.type))
+
+    const baseZ = getNextZIndex()
+    const ordered = [...source].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+    const created: BoardObject[] = []
+    const beforeMap: Record<string, BoardObject | null> = {}
+    const afterMap: Record<string, BoardObject | null> = {}
+
+    ordered.forEach((o, i) => {
+      const copy = cloneObject(o)
+      copy.id = idMap.get(o.id)!
+      copy.createdBy = currentUser.value.id
+      copy.updatedAt = Date.now()
+      copy.zIndex = baseZ + i
+      if (copy.type === 'connector') {
+        copy.fromId = copy.fromId && idMap.has(copy.fromId) ? idMap.get(copy.fromId)! : null
+        copy.toId = copy.toId && idMap.has(copy.toId) ? idMap.get(copy.toId)! : null
+        copy.startPoint = { x: copy.startPoint.x + dx, y: copy.startPoint.y + dy }
+        copy.endPoint = { x: copy.endPoint.x + dx, y: copy.endPoint.y + dy }
+      } else {
+        copy.x += dx
+        copy.y += dy
+      }
+      objects.value.push(copy)
+      created.push(copy)
+      beforeMap[copy.id] = null
+      afterMap[copy.id] = cloneObject(copy)
+    })
+
+    if (activeTool.value !== 'select') setTool('select') // clears selection, so select afterwards
+    editingState.value = null
+    selectedIds.value = created.map((c) => c.id)
+    persistLocal()
+    postSync({
+      type: 'board:patch',
+      senderId: currentUser.value.id,
+      upserts: created.map((c) => cloneObject(c)),
+      deletes: []
+    })
+    pushOwnHistory({
+      id: uid('hist'),
+      userId: currentUser.value.id,
+      timestamp: Date.now(),
+      label: 'Paste',
+      before: beforeMap,
+      after: afterMap
+    })
+    return created.length
+  }
+
+  function pasteTextAsObject(text: string, anchor: { x: number; y: number }): number {
+    const clean = text.replace(/\r\n?/g, '\n').slice(0, 5000)
+    const fontSize = defaultStyle.value.fontSize || 20
+    const lines = clean.split('\n')
+    const width = 320
+    const wrapped = lines.reduce(
+      (n, l) => n + Math.max(1, Math.ceil((l.length * fontSize * 0.55) / width)),
+      0
+    )
+    const height = Math.max(40, Math.round(wrapped * fontSize * 1.3 + 8))
+    const fill =
+      defaultStyle.value.fill &&
+      defaultStyle.value.fill !== 'transparent' &&
+      defaultStyle.value.fill !== '#e0e7ff'
+        ? defaultStyle.value.fill
+        : isDark.value
+          ? 'green'
+          : 'green'
+    const obj: BoardObject = {
+      id: uid('text'),
+      type: 'text',
+      x: anchor.x - width / 2,
+      y: anchor.y - height / 2,
+      width,
+      height,
+      rotation: 0,
+      fill,
+      stroke: 'blue',
+      strokeWidth: 0,
+      opacity: defaultStyle.value.opacity ?? 1,
+      text: clean,
+      fontSize,
+      fontFamily: 'Inter, system-ui, sans-serif',
+      align: 'left',
+      zIndex: getNextZIndex(),
+      createdBy: currentUser.value.id,
+      updatedAt: Date.now()
+    } as BoardObject
+    addObject(obj, true)
+    if (activeTool.value !== 'select') setTool('select')
+    selectedIds.value = [obj.id]
+    return 1
+  }
+
+  /**
+   * Paste whatever is in the clipboard text. MiroFlow objects are re-created (new ids, connectors
+   * re-linked); any other plain text becomes a Text object. `anchor` defaults to the last pointer
+   * position on the canvas, or the viewport centre.
+   */
+  function pasteText(
+    text: string,
+    options: { anchor?: { x: number; y: number }; hasImage?: boolean } = {}
+  ): boolean {
+    if (readOnly.value) {
+      notify({ title: 'View mode', description: 'Switch to Edit mode to paste.', color: 'info' })
+      return false
+    }
+    let anchor = options.anchor
+    if (!anchor) {
+      const vp = viewport.value
+      const p = lastPointerWorld
+      const onScreen =
+        p &&
+        p.x * vp.scale + vp.x >= 0 &&
+        p.y * vp.scale + vp.y >= 0 &&
+        p.x * vp.scale + vp.x <= stageSize.value.width &&
+        p.y * vp.scale + vp.y <= stageSize.value.height
+      anchor = onScreen && p ? p : viewportCenterWorld()
+    }
+
+    const objs = parseClipboardText(text)
+    if (objs) {
+      const n = pasteObjects(objs, anchor, hashKey(text))
+      notify({ title: 'Pasted', description: `${n} object${n === 1 ? '' : 's'} added.`, color: 'success' })
+      return n > 0
+    }
+    if (text.trim().length > 0) {
+      pasteTextAsObject(text, anchor)
+      notify({ title: 'Pasted text', description: 'Added as a Text object.', color: 'success' })
+      return true
+    }
+    notify({
+      title: 'Nothing to paste',
+      description: options.hasImage
+        ? 'Images in the clipboard are not supported yet.'
+        : 'The clipboard has no text or board objects.',
+      color: 'info'
+    })
+    return false
+  }
+
+  function hashKey(text: string): number {
+    let h = 0
+    for (let i = 0; i < Math.min(text.length, 4000); i++) h = (h * 31 + text.charCodeAt(i)) | 0
+    return h || 1
+  }
+
+  // ----- Button-driven (async Clipboard API) variants; the keyboard path uses native events -----
+  async function writeSystemClipboard(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  async function copySelectionToClipboard() {
+    const text = prepareCopy()
+    if (!text) {
+      notify({ title: 'Nothing selected', description: 'Select objects first.', color: 'info' })
+      return
+    }
+    const n = internalClipboard?.objects.length ?? 0
+    const ok = await writeSystemClipboard(text)
+    notify({
+      title: 'Copied',
+      description: ok
+        ? `${n} object${n === 1 ? '' : 's'} copied to clipboard.`
+        : `${n} object${n === 1 ? '' : 's'} copied (in-app only: browser blocked system clipboard).`,
+      color: 'success'
+    })
+  }
+
+  async function cutSelectionToClipboard() {
+    if (readOnly.value) return
+    const text = cutSelected()
+    if (!text) {
+      notify({ title: 'Nothing selected', description: 'Select objects first.', color: 'info' })
+      return
+    }
+    await writeSystemClipboard(text)
+    notify({ title: 'Cut', description: 'Objects moved to clipboard.', color: 'success' })
+  }
+
+  async function pasteFromClipboard() {
+    let text = ''
+    try {
+      text = await navigator.clipboard.readText()
+    } catch {
+      // Permission denied / unsupported: fall back to the in-app clipboard
+      if (internalClipboard) text = JSON.stringify(internalClipboard)
+    }
+    if (!text && internalClipboard) text = JSON.stringify(internalClipboard)
+    pasteText(text, { anchor: viewportCenterWorld() })
+  }
+
   function duplicateSelected() {
     if (readOnly.value || selectedObjects.value.length === 0) return
+    // A duplicated frame carries its contents (and the connectors between the copied objects)
+    const roots = selectedObjects.value
+    const rootIdSet = new Set(roots.map((o) => o.id))
+    const inside = getFrameDescendants(selectedIds.value, objects.value, objectsMap.value)
+    const movedIds = new Set([...roots, ...inside].map((o) => o.id))
+    const linking = objects.value.filter(
+      (o) =>
+        o.type === 'connector' &&
+        !movedIds.has(o.id) &&
+        o.fromId &&
+        o.toId &&
+        movedIds.has(o.fromId) &&
+        movedIds.has(o.toId)
+    )
+    const toCopy = [...roots, ...inside, ...linking].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+
     const idMap = new Map<string, string>()
-    for (const obj of selectedObjects.value) {
+    for (const obj of toCopy) {
       idMap.set(obj.id, uid(obj.type))
     }
 
@@ -1097,7 +1632,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     const beforeMap: Record<string, BoardObject | null> = {}
     const afterMap: Record<string, BoardObject | null> = {}
 
-    for (const obj of selectedObjects.value) {
+    for (const obj of toCopy) {
       const newId = idMap.get(obj.id)!
       const copy = cloneObject(obj)
       copy.id = newId
@@ -1121,7 +1656,8 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       afterMap[newId] = cloneObject(copy)
     }
 
-    selectedIds.value = created.map((c) => c.id)
+    const rootCopyIds = new Set([...rootIdSet].map((id) => idMap.get(id)!))
+    selectedIds.value = created.filter((c) => rootCopyIds.has(c.id)).map((c) => c.id)
     persistLocal()
     postSync({
       type: 'board:patch',
@@ -1317,11 +1853,11 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       name: next.name,
       color: next.color
     }
-    // postSync({
-    //   type: 'presence:hello',
-    //   senderId: currentUser.value.id,
-    //   user: cloneObject(currentUser.value)
-    // })
+    postSync({
+      type: 'presence:hello',
+      senderId: currentUser.value.id,
+      user: cloneObject(currentUser.value)
+    })
   }
 
   // Watch syncViewport toggle: when turned on, push current viewport to peers
@@ -1341,7 +1877,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     lastShapeGroupTool,
     readOnly,
     syncViewportEnabled,
-    //isDark,
+    isDark,
     defaultStyle,
     viewport,
     stageSize,
@@ -1363,7 +1899,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     destroyCollaboration,
     // setDarkMode,
     // toggleDarkMode,
-    toggleReadOnly,
+    //toggleReadOnly,
     setTool,
     setViewport,
     zoomBy,
@@ -1381,6 +1917,19 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     updateMultipleObjects,
     deleteObjects,
     duplicateSelected,
+    makeFrame,
+    frameSelection,
+    zoomToObject,
+    notice,
+    notify,
+    setPointerWorld,
+    prepareCopy,
+    cutSelected,
+    pasteText,
+    pasteObjects,
+    copySelectionToClipboard,
+    cutSelectionToClipboard,
+    pasteFromClipboard,
     bringToFront,
     sendToBack,
     bringForward,

@@ -2,13 +2,14 @@
   <header
     id="whiteboard-toolbar"
     v-if="!store.readOnly"
-    class="fixed top-3 left-1/2 -translate-x-1/2 z-40 max-w-[98vw] pointer-events-auto"
+    class="fixed top-3 left-1/2 -translate-x-1/2 z-10 max-w-[98vw] pointer-events-auto"
   >
     <nav
       aria-label="Whiteboard Main Toolbar"
+      id="wbToolsBar"
       class="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl border backdrop-blur-xl shadow-xl transition-colors"
       :class="[
-       isDarkMode
+        store.isDark
           ? 'bg-slate-900/92 border-slate-700/80 text-slate-100 shadow-black/40'
           : 'bg-white/95 border-slate-200/90 text-slate-800 shadow-slate-900/10'
       ]"
@@ -23,7 +24,7 @@
         </div>
         <span class="hidden xl:inline text-xs font-bold tracking-tight">MiroFlow</span>
 
-        &lt;!&ndash; Collaborator Avatars (click own badge to randomize user name/color) &ndash;&gt;
+
         <div class="flex items-center -space-x-1.5 ml-1">
           <UTooltip
             v-for="user in store.activeCollaborators"
@@ -71,8 +72,35 @@
           </UButton>
         </UTooltip>
       </div>
+      <!-- FREEHAND PEN -->
+      <UTooltip text="Freehand Pen (P)">
+        <UButton
+            id="tool-pen"
+            size="sm"
+            :color="store.activeTool === 'pen' ? 'primary' : 'neutral'"
+            :variant="store.activeTool === 'pen' ? 'solid' : 'ghost'"
+            square
+            @click="store.setTool('pen')"
+        >
+          <PenTool class="w-4 h-4" />
+        </UButton>
+      </UTooltip>
 
-      <div class="h-5 w-px bg-slate-200 dark:bg-slate-700/80 mx-0.5" />
+      <!-- BRUSH / HIGHLIGHTER -->
+      <UTooltip text="Brush / Highlighter (B)">
+        <UButton
+            id="tool-brush"
+            size="sm"
+            :color="store.activeTool === 'brush' ? 'primary' : 'neutral'"
+            :variant="store.activeTool === 'brush' ? 'solid' : 'ghost'"
+            square
+            @click="store.setTool('brush')"
+        >
+          <Paintbrush class="w-4 h-4" />
+        </UButton>
+      </UTooltip>
+
+<!--      <div class="h-5 w-px bg-slate-200 dark:bg-slate-700/80 mx-0.5" />-->
 
       <!-- Creation Tools (Disabled in View / Read-Only mode) -->
       <div class="flex items-center gap-0.5" :class="{ 'opacity-45 pointer-events-none': store.readOnly }">
@@ -97,7 +125,7 @@
             <div
               id="shape-groups-menu"
               class="p-1.5 rounded-xl min-w-[172px] flex flex-col gap-0.5 border shadow-lg"
-              :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+              :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
             >
               <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Shape Groups
@@ -111,7 +139,7 @@
                 :class="[
                   store.activeTool === item.tool
                     ? 'bg-indigo-600 text-white'
-                    : isDarkMode
+                    : store.isDark
                       ? 'hover:bg-slate-800 text-slate-200'
                       : 'hover:bg-slate-100 text-slate-700'
                 ]"
@@ -138,6 +166,20 @@
             @click="store.setTool('card')"
           >
             <CreditCard class="w-4 h-4" />
+          </UButton>
+        </UTooltip>
+
+        <!-- FRAME TOOL -->
+        <UTooltip text="Frame — titled container, moves its contents (F)">
+          <UButton
+            id="tool-frame"
+            size="sm"
+            :color="store.activeTool === 'frame' ? 'primary' : 'neutral'"
+            :variant="store.activeTool === 'frame' ? 'solid' : 'ghost'"
+            square
+            @click="store.setTool('frame')"
+          >
+            <Frame class="w-4 h-4" />
           </UButton>
         </UTooltip>
 
@@ -169,33 +211,6 @@
           </UButton>
         </UTooltip>
 
-        <!-- FREEHAND PEN -->
-        <UTooltip text="Freehand Pen (P)">
-          <UButton
-            id="tool-pen"
-            size="sm"
-            :color="store.activeTool === 'pen' ? 'primary' : 'neutral'"
-            :variant="store.activeTool === 'pen' ? 'solid' : 'ghost'"
-            square
-            @click="store.setTool('pen')"
-          >
-            <PenTool class="w-4 h-4" />
-          </UButton>
-        </UTooltip>
-
-        <!-- BRUSH / HIGHLIGHTER -->
-        <UTooltip text="Brush / Highlighter (B)">
-          <UButton
-            id="tool-brush"
-            size="sm"
-            :color="store.activeTool === 'brush' ? 'primary' : 'neutral'"
-            :variant="store.activeTool === 'brush' ? 'solid' : 'ghost'"
-            square
-            @click="store.setTool('brush')"
-          >
-            <Paintbrush class="w-4 h-4" />
-          </UButton>
-        </UTooltip>
 
         <!-- ERASER -->
         <UTooltip text="Eraser (E)">
@@ -258,10 +273,43 @@
           </UButton>
         </UTooltip>
       </div>
+<!--
+      <div class="h-5 w-px bg-slate-200 dark:bg-slate-700/80 mx-0.5" />
+
+      &lt;!&ndash; Clipboard: Copy / Paste &ndash;&gt;
+      <div class="flex items-center gap-0.5">
+        <UTooltip text="Copy Selection (Ctrl+C)">
+          <UButton
+            id="btn-toolbar-copy"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            square
+            :disabled="store.selectedIds.length === 0"
+            @click="store.copySelectionToClipboard()"
+          >
+            <ClipboardCopy class="w-4 h-4" />
+          </UButton>
+        </UTooltip>
+
+        <UTooltip text="Paste (Ctrl+V)">
+          <UButton
+            id="btn-toolbar-paste"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            square
+            :disabled="store.readOnly"
+            @click="store.pasteFromClipboard()"
+          >
+            <ClipboardPaste class="w-4 h-4" />
+          </UButton>
+        </UTooltip>
+      </div>
 
       <div class="h-5 w-px bg-slate-200 dark:bg-slate-700/80 mx-0.5" />
 
-<!--      &lt;!&ndash; ReadOnly (View Mode) / Edit Mode Toggle Button &ndash;&gt;
+      &lt;!&ndash; ReadOnly (View Mode) / Edit Mode Toggle Button &ndash;&gt;
       <UTooltip :text="store.readOnly ? 'Currently View-Only — Click to switch to Edit Mode' : 'Currently Edit Mode — Click to switch to View Mode'">
         <UButton
           id="btn-toggle-readonly"
@@ -292,7 +340,7 @@
       </UTooltip>
 
       &lt;!&ndash; Dark / Light Mode Toggle &ndash;&gt;
-      <UTooltip :text="isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+      <UTooltip :text="store.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
         <UButton
           id="btn-theme-toggle"
           size="sm"
@@ -301,7 +349,7 @@
           square
           @click="store.toggleDarkMode()"
         >
-          <Sun v-if="isDarkMode" class="w-4 h-4 text-amber-400" />
+          <Sun v-if="store.isDark" class="w-4 h-4 text-amber-400" />
           <Moon v-else class="w-4 h-4" />
         </UButton>
       </UTooltip>
@@ -324,13 +372,13 @@
         <template #content>
           <div
             class="p-1.5 rounded-xl min-w-[196px] flex flex-col gap-0.5 border shadow-lg"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <button
               id="btn-export-png"
               type="button"
               class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium transition-colors"
-              :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+              :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
               @click="onExportPngClick"
             >
               <ImageDown class="w-4 h-4 text-indigo-500" />
@@ -341,7 +389,7 @@
               id="btn-export-json"
               type="button"
               class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium transition-colors"
-              :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+              :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
               @click="onExportJsonClick"
             >
               <FileJson class="w-4 h-4 text-emerald-500" />
@@ -353,7 +401,7 @@
               type="button"
               :disabled="store.readOnly"
               class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium transition-colors disabled:opacity-40"
-              :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+              :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
               @click="triggerJsonFileInput"
             >
               <Upload class="w-4 h-4 text-amber-500" />
@@ -367,7 +415,7 @@
               type="button"
               :disabled="store.readOnly || store.objects.length === 0"
               class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium text-rose-500 transition-colors disabled:opacity-40"
-              :class="isDarkMode ? 'hover:bg-rose-950/40' : 'hover:bg-rose-50'"
+              :class="store.isDark ? 'hover:bg-rose-950/40' : 'hover:bg-rose-50'"
               @click="onClearBoardClick"
             >
               <Trash2 class="w-4 h-4" />
@@ -375,16 +423,16 @@
             </button>
           </div>
         </template>
-      </UPopover>
+      </UPopover>-->
 
-      &lt;!&ndash; Hidden JSON file input &ndash;&gt;
+      <!-- Hidden JSON file input -->
       <input
         ref="fileInputRef"
         type="file"
         accept=".json,application/json"
         class="hidden"
         @change="handleFileSelected"
-      />-->
+      />
     </nav>
   </header>
 </template>
@@ -395,12 +443,15 @@ import {
   Cable,
   ChevronDown,
   Circle,
+  ClipboardCopy,
+  ClipboardPaste,
   CreditCard,
   Diamond,
   Download,
   Eraser,
   Eye,
   FileJson,
+  Frame,
   Hand,
   ImageDown,
   Minus,
@@ -423,15 +474,13 @@ import {
 } from 'lucide-vue-next'
 import { useWhiteboardStore } from '../stores/whiteboard'
 import type { ShapeGroupTool } from '../types/whiteboard'
-import {useUiLayout} from "src/stores/useUiLayout";
-const {  isDarkMode} = useUiLayout();
-/*const emit = defineEmits<{
+
+const emit = defineEmits<{
   (e: 'export-png'): void
   (e: 'notify', payload: { title: string; description?: string; color?: 'success' | 'error' | 'info' }): void
-}>()*/
+}>()
 
 const store = useWhiteboardStore()
-
 
 const shapesMenuOpen = ref(false)
 const exportMenuOpen = ref(false)
@@ -476,7 +525,7 @@ function selectShapeFromGroup(tool: ShapeGroupTool) {
   store.setTool(tool)
   shapesMenuOpen.value = false
 }
-/*
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/)
   if (parts.length >= 2) {
@@ -542,5 +591,5 @@ function onClearBoardClick() {
   exportMenuOpen.value = false
   store.clearBoard()
   emit('notify', { title: 'Board Cleared', description: 'You can press Undo to restore your items.', color: 'info' })
-}*/
+}
 </script>

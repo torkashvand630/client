@@ -22,6 +22,7 @@
            portal="#wbBox"
            :disabled="!us.perm.board || wbStore.tmpDisable"
            @update:model-value="pageSelect()"
+           :ui="{ content: 'z-20' }"
   />
 
   <UButton v-if="us.perm.board"
@@ -31,9 +32,10 @@
            icon="lucide:chevron-right"
            class="!w-6 wPageNave"/>
 
-  <UTooltip v-if="us.perm.board && !wbStore.loadError" :text="t('edit')" :content="{ side: 'bottom' }">
+  <UTooltip v-if="us.perm.board && !wbStore.loadError" :text="t('edit')" :content="{ side: 'bottom' }"  >
     <UButton :disabled="wbStore.tmpDisable"
-             variant="ghost" :color="wbStore.manualEdit ? 'primary' : 'neutral'" size="sm"
+             :variant="wbStore.manualEdit ? 'soft' : 'ghost'"
+             :color="wbStore.manualEdit ? 'primary' : 'neutral'" size="sm"
              icon="lucide:square-pen" @click="manualEditClick"
              class="!w-8 ms-1"/>
   </UTooltip>
@@ -46,6 +48,18 @@
              icon="lucide:upload" @click="fileIconClick"/>
   </UTooltip>
 
+  <UTooltip v-if="us.perm.board" :text="t('syncOtherViewportWithMe')" :content="{ side: 'bottom' }">
+    <UButton   square
+               :variant="wbStore.viewportOwner==us.me.id ? 'soft' : 'ghost'"
+               :color="wbStore.viewportOwner==us.me.id ? 'primary' : 'neutral'"
+               icon="lucide:radio" @click="viewportService.changeViewportOwnerBtnClick()"/>
+  </UTooltip>
+  <UTooltip  v-if="wbStore.viewportOwner != '' && wbStore.viewportOwner != us.me.id "   :text="t('syncMyViewportWithEditor')" :content="{ side: 'bottom' }">
+    <UButton   square
+               variant="ghost"
+               :color="wbStore.syncMyViewportWithEditor ? 'primary' : 'neutral'"
+               icon="lucide:locate" @click="viewportService.syncMyViewportBtnClick()"/>
+  </UTooltip>
 
   <!--         &lt;!&ndash; Reset confirmation is a UModal now: Nuxt UI has no ConfirmPopup. &ndash;&gt;-->
   <!--         <UTooltip v-if="us.perm.board" :text="t('resetThisPage')" :content="{ side: 'bottom' }">-->
@@ -109,6 +123,7 @@ import {wbService} from "@/room/wb/wbService.ts";
 import {getPod} from "@/room/layout/podRegistry.ts";
 import {useLayoutMStore} from "@/room/layout/layout.store.ts";
 import ToolbarExtra from "@/room/wb/components/toolbarExtra.vue";
+import {viewportService} from "@/room/wb/viewportService.ts";
 
 const toast = useToast();
 const t = useLocalStore().get;

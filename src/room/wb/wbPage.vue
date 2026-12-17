@@ -143,10 +143,14 @@ function handleEditField(payload: { id: string; field: 'caption' | 'card-title' 
 
 onMounted(() => {
   store.initCollaboration()
+  store.undoStack=[]
+  store.redoStack=[]
   wb.canvasRef= canvasRef
 })
 
 onBeforeUnmount(() => {
   store.destroyCollaboration()
+  store.undoStack=[]
+  store.redoStack=[]
 })
 </script>

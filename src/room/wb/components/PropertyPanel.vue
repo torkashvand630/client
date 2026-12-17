@@ -4,15 +4,16 @@
     id="property-panel"
     ref="panelRef"
     aria-label="Style Inspector"
-    class="fixed z-30 pointer-events-auto transition-opacity duration-100"
+    class="fixed z-10 pointer-events-auto transition-opacity duration-100"
     :style="panelPositionStyle"
     @mousedown.stop
     @touchstart.stop
   >
     <div
       class="flex items-center flex-wrap gap-1 px-2 py-1.5 rounded-xl border backdrop-blur-xl shadow-lg max-w-[94vw]"
+      id="wbPropertyPanel"
       :class="[
-        isDarkMode
+        store.isDark
           ? 'bg-slate-900/95 border-slate-700/90 text-slate-100 shadow-black/50'
           : 'bg-white/96 border-slate-200 text-slate-800 shadow-slate-900/12'
       ]"
@@ -27,7 +28,7 @@
       </div>
 
       <!-- 1. Fill Color Picker Dropdown (Shapes, Cards, Text) -->
-      <UPopover v-if="hasFill"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }">
+      <UPopover v-if="hasFill"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }"  >
         <UTooltip :text="isCard ? 'Card Body Fill' : isText ? 'Text Color' : 'Fill Color'">
           <button
             id="inspector-fill-btn"
@@ -43,8 +44,8 @@
         </UTooltip>
         <template #content>
           <div
-            class="p-2 rounded-xl border shadow-lg w-44"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
+            class="p-2 rounded-xl border shadow-lg w-44 "
+            :class="store.isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               {{ isText ? 'Text Color' : 'Fill Color' }}
@@ -79,7 +80,7 @@
       </UPopover>
 
       <!-- 2. Card Header Banner Color Dropdown -->
-      <UPopover v-if="isCard"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }">
+      <UPopover v-if="isCard"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }" >
         <UTooltip text="Card Header Color">
           <button
             id="inspector-header-fill-btn"
@@ -93,7 +94,7 @@
         <template #content>
           <div
             class="p-2 rounded-xl border shadow-lg w-44"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
+            :class="store.isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Header Banner
@@ -119,7 +120,7 @@
       </UPopover>
 
       <!-- 3. Stroke Color Picker Dropdown -->
-      <UPopover v-if="hasStroke"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }">
+      <UPopover v-if="hasStrokeColor"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }">
         <UTooltip text="Stroke / Line Color">
           <button
             id="inspector-stroke-btn"
@@ -135,7 +136,7 @@
         <template #content>
           <div
             class="p-2 rounded-xl border shadow-lg w-44"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
+            :class="store.isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Stroke Color
@@ -161,7 +162,7 @@
       </UPopover>
 
       <!-- 4. STROKE SIZE DROPDOWN (1px, 2px, 4px, 8px, 16px, 24px) -->
-      <UPopover v-if="hasStroke" v-model:open="strokeMenuOpen"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }">
+      <UPopover v-if="hasStroke" v-model:open="strokeMenuOpen"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }">
         <UTooltip :text="`Stroke Size: ${Math.round(currentStrokeWidth)}px`">
           <button
             id="inspector-stroke-size-dropdown"
@@ -181,7 +182,7 @@
           <div
             id="dropdown-stroke-sizes"
             class="p-1.5 rounded-xl border shadow-lg min-w-[136px] flex flex-col gap-0.5"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <div class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Stroke Size
@@ -195,7 +196,7 @@
               :class="[
                 Math.round(currentStrokeWidth) === size
                   ? 'bg-indigo-600 text-white'
-                  : isDarkMode
+                  : store.isDark
                     ? 'hover:bg-slate-800 text-slate-200'
                     : 'hover:bg-slate-100 text-slate-700'
               ]"
@@ -211,8 +212,58 @@
         </template>
       </UPopover>
 
+
+      <UPopover v-if="hasBrush" v-model:open="brushMenuOpen"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }">
+        <UTooltip :text="`brush Size: ${Math.round(currentBrushWidth)}px`">
+          <button
+              id="inspector-stroke-size-dropdown"
+              type="button"
+              class="px-1.5 h-6 rounded-md flex items-center gap-1 text-[11px] font-mono font-semibold border-l border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <span
+                class="w-3 rounded-full bg-current block"
+                :style="{ height: `${Math.min(7, Math.max(1.5, currentBrushWidth * 0.45))}px` }"
+            />
+            <span>{{ Math.round(currentBrushWidth) }}px</span>
+            <ChevronDown class="w-3 h-3 opacity-70" />
+          </button>
+        </UTooltip>
+
+        <template #content>
+          <div
+              id="dropdown-stroke-sizes"
+              class="p-1.5 rounded-xl border shadow-lg min-w-[136px] flex flex-col gap-0.5"
+              :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+          >
+            <div class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Stroke Size
+            </div>
+            <button
+                v-for="size in STROKE_SIZES"
+                :key="size"
+                :id="`stroke-size-${size}`"
+                type="button"
+                class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                :class="[
+                Math.round(currentBrushWidth) === size
+                  ? 'bg-indigo-600 text-white'
+                  : store.isDark
+                    ? 'hover:bg-slate-800 text-slate-200'
+                    : 'hover:bg-slate-100 text-slate-700'
+              ]"
+                @click="selectBrushSize(size)"
+            >
+              <span class="font-mono">{{ size }}px</span>
+              <span
+                  class="w-12 rounded-full bg-current block"
+                  :style="{ height: `${Math.min(12, Math.max(1, size * 0.5))}px` }"
+              />
+            </button>
+          </div>
+        </template>
+      </UPopover>
       <!-- 5. FONT SIZE & TEXT ALIGNMENT DROPDOWN -->
-      <UPopover v-if="hasFontAndAlign"  portal="#wbBox" v-model:open="typographyMenuOpen" :content="{ side: 'bottom', sideOffset: 6 }">
+      <UPopover v-if="hasFontAndAlign"  portal="#wbBox" v-model:open="typographyMenuOpen" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }">
         <UTooltip text="Font Size & Text Alignment">
           <button
             id="inspector-typography-dropdown"
@@ -229,7 +280,7 @@
           <div
             id="dropdown-typography"
             class="p-2.5 rounded-xl border shadow-lg w-52 flex flex-col gap-2.5"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <!-- Font Size Section -->
             <div>
@@ -247,7 +298,7 @@
                   :class="[
                     currentFontSize === fs
                       ? 'bg-indigo-600 text-white'
-                      : isDarkMode
+                      : store.isDark
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -290,7 +341,7 @@
                   :class="[
                     currentAlign === 'left'
                       ? 'bg-indigo-600 text-white'
-                      : isDarkMode
+                      : store.isDark
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -306,7 +357,7 @@
                   :class="[
                     currentAlign === 'center'
                       ? 'bg-indigo-600 text-white'
-                      : isDarkMode
+                      : store.isDark
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -322,7 +373,7 @@
                   :class="[
                     currentAlign === 'right'
                       ? 'bg-indigo-600 text-white'
-                      : isDarkMode
+                      : store.isDark
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   ]"
@@ -338,7 +389,7 @@
 
       <!-- Quick Edit Caption / Card Title+Body / Text Buttons (only when an existing object is selected) -->
       <div
-        v-if="!isToolPresetMode && singleSelected && (isBasicShape || isCard || singleSelected.type === 'text')"
+        v-if="!isToolPresetMode && singleSelected && (isBasicShape || isCard || isFrame || singleSelected.type === 'text')"
         class="flex items-center gap-0.5 px-1 border-l border-slate-200 dark:border-slate-700"
       >
         <UTooltip v-if="isBasicShape"  portal="#wbBox" text="Edit Caption (or Double-Click Shape)">
@@ -364,6 +415,30 @@
             <span>Edit</span>
           </button>
         </UTooltip>
+
+        <template v-else-if="isFrame">
+          <UTooltip text="Rename Frame (or Double-Click Title)">
+            <button
+              id="inspector-edit-frame-title"
+              type="button"
+              class="px-1.5 h-6 rounded-md text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20"
+              @click="emit('edit-field', { id: singleSelected.id, field: 'frame-title' })"
+            >
+              Title
+            </button>
+          </UTooltip>
+          <UTooltip text="Zoom to Frame">
+            <button
+              id="inspector-zoom-frame"
+              type="button"
+              class="px-1.5 h-6 rounded-md text-[11px] font-medium flex items-center gap-1 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20"
+              @click="store.zoomToObject(singleSelected.id)"
+            >
+              <Focus class="w-3 h-3" />
+              <span>Zoom</span>
+            </button>
+          </UTooltip>
+        </template>
 
         <template v-else-if="isCard">
           <UTooltip  portal="#wbBox" text="Edit Card Title">
@@ -403,7 +478,7 @@
             :class="[
               connectorPointerBeginning
                 ? 'bg-indigo-600 text-white'
-                : isDarkMode
+                : store.isDark
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -422,7 +497,7 @@
             :class="[
               connectorPointerEnding
                 ? 'bg-indigo-600 text-white'
-                : isDarkMode
+                : store.isDark
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -441,7 +516,7 @@
             :class="[
               connectorCurved
                 ? 'bg-indigo-600 text-white'
-                : isDarkMode
+                : store.isDark
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -459,7 +534,7 @@
             :class="[
               connectorDashed
                 ? 'bg-indigo-600 text-white'
-                : isDarkMode
+                : store.isDark
                   ? 'hover:bg-slate-800 text-slate-300'
                   : 'hover:bg-slate-100 text-slate-600'
             ]"
@@ -471,7 +546,7 @@
       </div>
 
       <!-- 7. Opacity Slider Dropdown -->
-      <UPopover  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }">
+      <UPopover  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }">
         <UTooltip :text="`Opacity: ${Math.round(currentOpacity * 100)}%`">
           <button
             id="inspector-opacity-btn"
@@ -484,7 +559,7 @@
         <template #content>
           <div
             class="px-3 py-2 rounded-xl border shadow-lg w-44 flex items-center gap-2"
-            :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+            :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
           >
             <span class="text-[11px] font-medium shrink-0">Opacity</span>
             <input
@@ -505,7 +580,7 @@
         v-if="!isToolPresetMode"
         class="flex items-center gap-0.5 pl-1 border-l border-slate-200 dark:border-slate-700"
       >
-        <UPopover v-model:open="layerMenuOpen"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }">
+        <UPopover v-model:open="layerMenuOpen"  portal="#wbBox" :content="{ side: 'bottom', sideOffset: 6 }" :ui="{ content: 'z-11' }">
           <UTooltip text="Layer Order (Z-Order)">
             <button
               id="inspector-layer-dropdown"
@@ -521,7 +596,7 @@
             <div
               id="dropdown-layer-order"
               class="p-1.5 rounded-xl border shadow-lg min-w-[162px] flex flex-col gap-0.5"
-              :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+              :class="store.isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
             >
               <div class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Layer Order
@@ -530,7 +605,7 @@
                 id="btn-bring-front"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('front')"
               >
                 <BringToFront class="w-3.5 h-3.5 text-indigo-500" />
@@ -540,7 +615,7 @@
                 id="btn-bring-forward"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('forward')"
               >
                 <ArrowUp class="w-3.5 h-3.5 text-indigo-500" />
@@ -550,7 +625,7 @@
                 id="btn-send-backward"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('backward')"
               >
                 <ArrowDown class="w-3.5 h-3.5 text-slate-500" />
@@ -560,7 +635,7 @@
                 id="btn-send-back"
                 type="button"
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                :class="isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
+                :class="store.isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'"
                 @click="runLayerAction('back')"
               >
                 <SendToBack class="w-3.5 h-3.5 text-slate-500" />
@@ -569,6 +644,38 @@
             </div>
           </template>
         </UPopover>
+        <UTooltip text="Wrap Selection in Frame (Ctrl+Alt+F)">
+          <button
+              id="btn-frame-selection"
+              type="button"
+              class="w-6 h-6 rounded-md flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+              @click="store.frameSelection()"
+          >
+            <Frame class="w-3.5 h-3.5" />
+          </button>
+        </UTooltip>
+
+<!--        <UTooltip text="Copy (Ctrl+C)">
+          <button
+              id="btn-copy"
+              type="button"
+              class="w-6 h-6 rounded-md flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+              @click="store.copySelectionToClipboard()"
+          >
+            <ClipboardCopy class="w-3.5 h-3.5" />
+          </button>
+        </UTooltip>
+
+        <UTooltip text="Cut (Ctrl+X)">
+          <button
+              id="btn-cut"
+              type="button"
+              class="w-6 h-6 rounded-md flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+              @click="store.cutSelectionToClipboard()"
+          >
+            <Scissors class="w-3.5 h-3.5" />
+          </button>
+        </UTooltip>-->
 
         <UTooltip  portal="#wbBox" text="Duplicate (Ctrl+D)">
           <button
@@ -577,7 +684,7 @@
             class="w-6 h-6 rounded-md flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
             @click="store.duplicateSelected()"
           >
-            <Copy class="w-3.5 h-3.5" />
+            <CopyPlus class="w-3.5 h-3.5" />
           </button>
         </UTooltip>
 
@@ -608,9 +715,13 @@ import {
   ArrowUp,
   BringToFront,
   ChevronDown,
-  Copy,
+  ClipboardCopy,
+  CopyPlus,
+  Focus,
+  Frame,
   Layers,
   MessageSquareText,
+  Scissors,
   SendToBack,
   Spline,
   Trash2,
@@ -619,22 +730,21 @@ import {
 import { useWhiteboardStore } from '../stores/whiteboard'
 import type { BoardObject, CardObject, ConnectorObject, TextAlign, ToolType } from '../types/whiteboard'
 import { getObjectWorldBounds } from '../utils/geometry'
-import {useUiLayout} from "src/stores/useUiLayout";
 
-const {  isDarkMode} = useUiLayout();
 const emit = defineEmits<{
-  (e: 'edit-field', payload: { id: string; field: 'caption' | 'card-title' | 'card-body' | 'text' }): void
+  (e: 'edit-field', payload: { id: string; field: 'caption' | 'card-title' | 'card-body' | 'text' | 'frame-title' }): void
 }>()
 
 const store = useWhiteboardStore()
 const panelRef = ref<HTMLElement | null>(null)
 
 const strokeMenuOpen = ref(false)
+const brushMenuOpen = ref(false)
 const typographyMenuOpen = ref(false)
 const layerMenuOpen = ref(false)
 
 // Exact required stroke sizes: 1px, 2px, 4px, 8px, 16px, 24px
-const STROKE_SIZES = [1, 2, 4, 8, 16, 24]
+const STROKE_SIZES = [1, 2,3, 4, 8, 16, 24,36]
 const FONT_SIZE_PRESETS = [12, 14, 16, 20, 24, 32, 40, 48]
 
 const CREATION_TOOLS_WITH_STYLE: ToolType[] = [
@@ -710,20 +820,29 @@ const isBasicShape = computed(() =>
 const isCard = computed(() =>
   effectiveTypes.value.length === 1 && effectiveTypes.value[0] === 'card'
 )
+const isFrame = computed(() =>
+  effectiveTypes.value.length === 1 && effectiveTypes.value[0] === 'frame'
+)
 const isText = computed(() =>
   effectiveTypes.value.length > 0 && effectiveTypes.value.every((t) => t === 'text')
 )
 
 const hasFill = computed(() =>
   effectiveTypes.value.some((t) =>
-    ['rectangle', 'ellipse', 'diamond', 'triangle', 'card', 'text'].includes(t)
+    ['rectangle', 'ellipse', 'diamond', 'triangle', 'card', 'text', 'frame'].includes(t)
   )
 )
 
 const hasStroke = computed(() =>
-  effectiveTypes.value.some((t) => t !== 'text')
+  effectiveTypes.value.some((t) => t !== 'text' && t!=='brush')
+)
+const hasStrokeColor = computed(() =>
+    effectiveTypes.value.some((t) => t !== 'text' )
 )
 
+const hasBrush = computed(() =>
+    effectiveTypes.value.some((t) => t == 'brush')
+)
 const hasFontAndAlign = computed(() =>
   effectiveTypes.value.some((t) =>
     ['rectangle', 'ellipse', 'diamond', 'triangle', 'card', 'text'].includes(t)
@@ -739,7 +858,7 @@ const currentFill = computed(() => {
   if (isToolPresetMode.value) {
     if (store.activeTool === 'card' && store.defaultStyle.fill === '#e0e7ff') return '#ffffff'
     if (store.activeTool === 'text' && store.defaultStyle.fill === '#e0e7ff') {
-      return isDarkMode ? '#f8fafc' : '#0f172a'
+      return store.isDark ? '#f8fafc' : '#0f172a'
     }
     return store.defaultStyle.fill || '#ffffff'
   }
@@ -759,6 +878,11 @@ const currentStroke = computed(() => {
 const currentStrokeWidth = computed(() => {
   if (isToolPresetMode.value) return store.defaultStyle.strokeWidth ?? 2
   return firstObj.value?.strokeWidth ?? 2
+})
+
+const currentBrushWidth = computed(() => {
+  if (isToolPresetMode.value) return store.defaultStyle.brushWidth ?? 8
+  return firstObj.value?.strokeWidth ?? 8//gggg
 })
 
 const currentOpacity = computed(() => {
@@ -875,6 +999,10 @@ function selectStrokeSize(size: number) {
   applyProp('strokeWidth', size)
   strokeMenuOpen.value = false
 }
+function selectBrushSize(size: number) {
+  applyProp('brushWidth', size)
+  brushMenuOpen.value = false
+}
 
 function runLayerAction(which: 'front' | 'forward' | 'backward' | 'back') {
   if (which === 'front') store.bringToFront()
@@ -900,6 +1028,9 @@ function applyProp(key: string, value: any) {
   if (isToolPresetMode.value) {
     ;(store.defaultStyle as any)[key] = value
     return
+  }
+  if(key=='brushWidth'){
+    key = 'strokeWidth'
   }
 
   const patches = store.selectedObjects.map((o) => ({

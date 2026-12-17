@@ -10,6 +10,7 @@ import { api, setApi } from '../boot/axios';
 import appData from 'src/plugins/appData';
 
 import {useDashUserStore} from "src/dash/stores/dashUser.ts";
+import {useWhiteboardStore} from "@/room/wb/stores/whiteboard.ts";
 
 
 
@@ -218,6 +219,7 @@ const initApp = {
   setDarkMode(idDark: boolean) {
     //console.error(' init setDarkMode' , idDark);
    // return;
+    useWhiteboardStore().isDark = idDark;
     if (idDark) {
       localStorage.setItem('theme', 'dark_mode');
       // @ts-ignore

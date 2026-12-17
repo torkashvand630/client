@@ -41,6 +41,7 @@ export const useSimpleWbStore = defineStore('WbStore', {
             syncOtherViewportWithMe:true,
             syncMyViewportWithEditor: true,
             tmpDisableExportPng: false,
+            viewportOwner:'',
         };
     },
 
@@ -57,10 +58,11 @@ export const useSimpleWbStore = defineStore('WbStore', {
             if (!state.tmpDisable && useUsersStore().me?.permission?.board && state.manualEdit) {
                 r = false;
             }
-            useWhiteboardStore().readOnly=!r
+            //useWhiteboardStore().readOnly=!r
 
             return r;
         },
+
     },
 
     actions: {

@@ -4,7 +4,7 @@
     ref="containerRef"
     class="relative w-full h-full overflow-hidden select-none"
     :class="[
-      isDarkMode ? 'bg-slate-950' : 'bg-slate-50',
+      store.isDark ? 'bg-slate-950' : 'bg-slate-50',
       cursorClass
     ]"
     :style="dotGridStyle"
@@ -25,9 +25,10 @@
       @click="handleStageClick"
       @tap="handleStageClick"
     >
+      <image-com/>
       <!-- Main World Layer (Transformed by viewport x, y, scale) -->
       <v-layer :config="worldLayerConfig">
-        <template v-for="obj in store.sortedObjects" :key="obj.id">
+        <template v-for="obj in renderObjects" :key="obj.id">
           <!-- 1. SHAPES WITH CAPTION (v-group rendering for tool and caption!) -->
           <v-group
             v-if="isBasicShape(obj)"
@@ -143,7 +144,7 @@
                 text: obj.caption || '',
                 fontSize: obj.fontSize || 15,
                 fontFamily: 'Inter, system-ui, sans-serif',
-                fill: obj.textColor || (isDarkMode ? '#f8fafc' : '#1e293b'),
+                fill: obj.textColor || (store.isDark ? '#f8fafc' : '#1e293b'),
                 align: obj.align || 'center',
                 verticalAlign: 'middle',
                 wrap: 'word',
@@ -249,6 +250,78 @@
             />
           </v-group>
 
+          <!-- 2b. FRAME (titled container; interior is click-through so content inside stays editable) -->
+          <v-group
+            v-else-if="obj.type === 'frame'"
+            :ref="(el: any) => setFrameNodeRef(obj.id, el)"
+            :config="{
+              id: obj.id,
+              x: obj.x,
+              y: obj.y,
+              width: obj.width,
+              height: obj.height,
+              rotation: 0,
+              opacity: obj.opacity ?? 1,
+              draggable: canDragObject(obj.id)
+            }"
+            @dragstart="(e: any) => onObjectDragStart(e, obj)"
+            @dragmove="(e: any) => onObjectDragMove(e, obj)"
+            @dragend="(e: any) => onObjectDragEnd(e, obj)"
+            @transformstart="() => onTransformStart(obj)"
+            @transform="(e: any) => onFrameTransform(e, obj)"
+            @transformend="(e: any) => onFrameTransformEnd(e, obj)"
+            @mousedown="(e: any) => onObjectPointerDown(e, obj)"
+            @touchstart="(e: any) => onObjectPointerDown(e, obj)"
+            @dblclick="(e: any) => openInlineEditor(e, obj, 'frame-title')"
+            @dbltap="(e: any) => openInlineEditor(e, obj, 'frame-title')"
+          >
+            <!-- Body fill (not listening: clicks and marquee pass through to the board) -->
+            <v-rect
+              :config="{
+                name: 'frame-body',
+                x: 0,
+                y: 0,
+                width: obj.width,
+                height: obj.height,
+                fill: obj.fill,
+                cornerRadius: obj.cornerRadius ?? 6,
+                listening: false
+              }"
+            />
+            <!-- Border (hit area for select / drag) -->
+            <v-rect
+              :config="{
+                x: 0,
+                y: 0,
+                width: obj.width,
+                height: obj.height,
+                fillEnabled: false,
+                stroke: obj.stroke,
+                strokeWidth: obj.strokeWidth,
+                cornerRadius: obj.cornerRadius ?? 6,
+                hitStrokeWidth: 16
+              }"
+            />
+            <!-- Title above the frame, constant on-screen size -->
+            <v-text
+              v-if="!isEditingField(obj.id, 'frame-title')"
+              :config="{
+                x: 0,
+                y: -frameTitle.offset,
+                width: obj.width,
+                height: frameTitle.height,
+                text: obj.title || 'Frame',
+                fontSize: frameTitle.size,
+                fontStyle: '600',
+                fontFamily: 'Inter, system-ui, sans-serif',
+                fill: store.isDark ? '#cbd5e1' : '#475569',
+                ellipsis: true,
+                wrap: 'none',
+                verticalAlign: 'middle'
+              }"
+            />
+          </v-group>
+
           <!-- 3. LINE TOOL -->
           <v-line
             v-else-if="obj.type === 'line'"
@@ -319,7 +392,7 @@
               text: isEditingField(obj.id, 'text') ? '' : (obj.text || 'Text'),
               fontSize: obj.fontSize || 20,
               fontFamily: obj.fontFamily || 'Inter, system-ui, sans-serif',
-              fill: obj.fill || (isDarkMode ? '#f8fafc' : '#0f172a'),
+              fill: obj.fill || (store.isDark ? '#f8fafc' : '#0f172a'),
               align: obj.align || 'left',
               opacity: obj.opacity ?? 1,
               draggable: canDragObject(obj.id)
@@ -527,6 +600,7 @@ import type {
   BoardObject,
   CardObject,
   ConnectorObject,
+  FrameObject,
   FreehandObject,
   LineObject,
   ShapeObject,
@@ -535,15 +609,19 @@ import type {
 import {
   boxesIntersect,
   findNearestAnchor,
+  frameOutlineHit,
+  frameTitleMetrics,
   getConnectorPoints,
+  getFrameDescendants,
   getObjectAnchors,
   getObjectWorldBounds,
   isConnectableObject,
+  layerObjects,
   uid
 } from '../utils/geometry'
-import {useUiLayout} from "src/stores/useUiLayout";
+import ImageCom from "@/room/wb/components/imageCom.vue";
+import {useSimpleWbStore} from "@/room/wb/simpleWbStore.ts";
 
-const {  isDarkMode} = useUiLayout();
 const store = useWhiteboardStore()
 
 const containerRef = ref<HTMLElement | null>(null)
@@ -557,6 +635,24 @@ function setNodeRef(id: string, el: any) {
     nodeRefs.set(id, el.getNode ? el.getNode() : el)
   } else {
     nodeRefs.delete(id)
+  }
+}
+
+// Frames render first (behind everything), outer frames before nested ones
+const renderObjects = computed(() => layerObjects(store.sortedObjects))
+const frameTitle = computed(() => frameTitleMetrics(store.viewport.scale))
+
+// A frame's selection box / transformer must wrap the frame body only, not the title above it
+function setFrameNodeRef(id: string, el: any) {
+  setNodeRef(id, el)
+  const node = el ? (el.getNode ? el.getNode() : el) : null
+  if (node && !node.__frameClientRect) {
+    node.__frameClientRect = true
+    const original = node.getClientRect.bind(node)
+    node.getClientRect = (cfg?: any) => {
+      const body = node.findOne('.frame-body')
+      return body ? body.getClientRect(cfg) : original(cfg)
+    }
   }
 }
 
@@ -593,11 +689,17 @@ let dragInitialConnectors = new Map<
   { startPoint: { x: number; y: number }; endPoint: { x: number; y: number } }
 >()
 let dragFirstRefStart: { id: string; x: number; y: number } | null = null
+// Objects that travel with a dragged frame (frame contents) without being selected themselves
+let dragExtraIds: string[] = []
+let dragExtraStart = new Map<string, { x: number; y: number }>()
+function dragMoveIds(): string[] {
+  return dragExtraIds.length > 0 ? [...store.selectedIds, ...dragExtraIds] : store.selectedIds
+}
 
 // Inline Editor Overlay State
 interface InlineEditorData {
   objectId: string
-  field: 'caption' | 'text' | 'card-title' | 'card-body'
+  field: 'caption' | 'text' | 'card-title' | 'card-body' | 'frame-title'
   value: string
   openedAt: number
   style: Record<string, string>
@@ -619,7 +721,7 @@ const worldLayerConfig = computed(() => ({
 }))
 
 const transformerConfig = computed(() => ({
-  rotateEnabled: true,
+  rotateEnabled: !store.selectedObjects.some((o) => o.type === 'frame'),
   keepRatio: false,
   anchorSize: 9,
   anchorCornerRadius: 3,
@@ -644,7 +746,7 @@ const dotGridStyle = computed(() => {
   while (step < 12) step *= 2
   while (step > 64) step /= 2
 
-  const dotColor = isDarkMode ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.28)'
+  const dotColor = store.isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.12)'
   const dotRadius = Math.max(1, Math.min(2, 1.35 * Math.sqrt(store.viewport.scale)))
   const bgPosX = ((store.viewport.x % step) + step) % step
   const bgPosY = ((store.viewport.y % step) + step) % step
@@ -762,7 +864,59 @@ function handleGlobalPointerMove(ev: PointerEvent) {
   const sy = ev.clientY - rect.top
   if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) return
   const worldPt = screenToWorld(sx, sy)
+  store.setPointerWorld(worldPt.x, worldPt.y)
   store.broadcastCursor(worldPt.x, worldPt.y)
+}
+
+// ============================================================================
+// Clipboard (native copy / cut / paste events: no permission prompts needed)
+// ============================================================================
+function isTypingTarget(): boolean {
+  if (inlineEditor.value) return true
+  const el = document.activeElement as HTMLElement | null
+  const tag = (el?.tagName || '').toLowerCase()
+  return tag === 'input' || tag === 'textarea' || Boolean(el?.isContentEditable)
+}
+
+function hasTextSelectionOutsideBoard(): boolean {
+  const sel = window.getSelection?.()
+  return Boolean(sel && !sel.isCollapsed && sel.toString().length > 0)
+}
+
+function handleCopyEvent(e: ClipboardEvent) {
+  if (isTypingTarget() || hasTextSelectionOutsideBoard()) return
+  if (store.selectedIds.length === 0 || !e.clipboardData) return
+  const text = store.prepareCopy()
+  if (!text) return
+  e.clipboardData.setData('text/plain', text)
+  e.preventDefault()
+  const n = store.selectedIds.length
+  store.notify({ title: 'Copied', description: `${n} object${n === 1 ? '' : 's'} copied to clipboard.`, color: 'success' })
+}
+
+function handleCutEvent(e: ClipboardEvent) {
+  if (isTypingTarget() || hasTextSelectionOutsideBoard()) return
+  if (store.selectedIds.length === 0 || !e.clipboardData) return
+  if (store.readOnly) {
+    handleCopyEvent(e) // view mode: behave like copy
+    return
+  }
+  const n = store.selectedIds.length
+  const text = store.cutSelected()
+  if (!text) return
+  e.clipboardData.setData('text/plain', text)
+  e.preventDefault()
+  store.notify({ title: 'Cut', description: `${n} object${n === 1 ? '' : 's'} moved to clipboard.`, color: 'success' })
+}
+
+function handlePasteEvent(e: ClipboardEvent) {
+  if (isTypingTarget()) return
+  const dt = e.clipboardData
+  if (!dt) return
+  e.preventDefault()
+  const text = dt.getData('text/plain') || ''
+  const hasImage = Array.from(dt.items || []).some((it) => it.kind === 'file' && it.type.startsWith('image/'))
+  store.pasteText(text, { hasImage })
 }
 
 // Sync Konva Transformer nodes & force bounding box recalculation when remote updates arrive
@@ -928,7 +1082,7 @@ function onObjectPointerDown(e: any, obj: BoardObject) {
       fx.setPointer(ptrO.x, ptrO.y)
       fx.setPressed(true)
       const wp = screenToWorld(ptrO.x, ptrO.y)
-      fx.addRipple(wp.x, wp.y, isDarkMode ? '#fda4af' : '#e11d48')
+      fx.addRipple(wp.x, wp.y, store.isDark ? '#fda4af' : '#e11d48')
     }
     eraseWithEffect([obj.id])
     return
@@ -1013,7 +1167,7 @@ function handlePointerDown(e: any) {
     erasedInStroke = new Set()
     fx.setPointer(ptr.x, ptr.y)
     fx.setPressed(true)
-    fx.addRipple(worldPt.x, worldPt.y, isDarkMode ? '#fda4af' : '#e11d48')
+    fx.addRipple(worldPt.x, worldPt.y, store.isDark ? '#fda4af' : '#e11d48')
     fx.addSweep(worldPt.x, worldPt.y)
     eraseAtWorldPoint(worldPt)
     return
@@ -1048,7 +1202,7 @@ function handlePointerDown(e: any) {
       height: 40,
       rotation: 0,
       fill: defaultTextFill,
-      stroke: 'transparent',
+      stroke: 'blue',
       strokeWidth: 0,
       opacity: store.defaultStyle.opacity ?? 1,
       text: 'Text',
@@ -1093,7 +1247,7 @@ function handlePointerDown(e: any) {
       opacity: store.defaultStyle.opacity,
       caption: '',
       fontSize: store.defaultStyle.fontSize || 15,
-      textColor: '#1e293b',
+      textColor: 'green',
       align: store.defaultStyle.align || 'center',
       cornerRadius: tool === 'rectangle' ? 10 : 0,
       zIndex: store.getNextZIndex(),
@@ -1102,6 +1256,13 @@ function handlePointerDown(e: any) {
     }
     creatingId = id
     store.objects.push(shape)
+    return
+  }
+
+  if (tool === 'frame') {
+    const frame = store.makeFrame(worldPt.x, worldPt.y, 4, 4)
+    creatingId = frame.id
+    store.objects.push(frame)
     return
   }
 
@@ -1204,9 +1365,9 @@ function handlePointerDown(e: any) {
       width: 2,
       height: 2,
       rotation: 0,
-      fill: 'transparent',
+      fill: 'blue',
       stroke: store.defaultStyle.stroke,
-      strokeWidth: tool === 'brush' ? Math.max(8, store.defaultStyle.strokeWidth) : Math.max(1, store.defaultStyle.strokeWidth),
+      strokeWidth: tool === 'brush' ? Math.max(1, store.defaultStyle.brushWidth) : Math.max(1, store.defaultStyle.strokeWidth),
       opacity: tool === 'brush' ? 0.45 : store.defaultStyle.opacity,
       points: [0, 0, 0.5, 0.5],
       tension: 0.45,
@@ -1236,6 +1397,7 @@ function handlePointerMove(e: any) {
   }
 
   const worldPt = screenToWorld(ptr.x, ptr.y)
+  store.setPointerWorld(worldPt.x, worldPt.y)
   store.broadcastCursor(worldPt.x, worldPt.y)
 
   // Tool cursors + laser trail
@@ -1280,7 +1442,8 @@ function handlePointerMove(e: any) {
     current.type === 'ellipse' ||
     current.type === 'diamond' ||
     current.type === 'triangle' ||
-    current.type === 'card'
+    current.type === 'card' ||
+    current.type === 'frame'
   ) {
     const shift = Boolean(e?.evt?.shiftKey)
     let w = worldPt.x - createStartWorld.x
@@ -1387,7 +1550,14 @@ function handlePointerUp() {
     const box = marqueeBox.value
     if (box.width > 3 || box.height > 3) {
       const hits = store.sortedObjects
-        .filter((obj) => boxesIntersect(box, getObjectWorldBounds(obj, store.objectsMap)))
+        .filter((obj) => {
+          const b = getObjectWorldBounds(obj, store.objectsMap)
+          if (obj.type === 'frame') {
+            // Frames are only picked when fully enclosed, so marquee-selecting inside one never grabs it
+            return b.x >= box.x && b.y >= box.y && b.x + b.width <= box.x + box.width && b.y + b.height <= box.y + box.height
+          }
+          return boxesIntersect(box, b)
+        })
         .map((o) => o.id)
       setTimeout(()=>{
         store.selectedIds = Array.from(new Set([...store.selectedIds, ...hits]))
@@ -1418,6 +1588,14 @@ function handlePointerUp() {
       if (created.width < 18 && created.height < 18) {
         created.width = 160
         created.height = 110
+      }
+    } else if (created.type === 'frame') {
+      if (created.width < 30 && created.height < 30) {
+        created.width = 480
+        created.height = 320
+      } else {
+        created.width = Math.max(created.width, 80)
+        created.height = Math.max(created.height, 60)
       }
     } else if (created.type === 'card') {
       if (created.width < 30 && created.height < 30) {
@@ -1469,7 +1647,12 @@ function eraseAtWorldPoint(worldPt: { x: number; y: number }) {
   const toDelete: string[] = []
   for (const obj of store.sortedObjects) {
     if (erasedInStroke.has(obj.id)) continue
-    if (boxesIntersect(hitBox, getObjectWorldBounds(obj, store.objectsMap))) {
+    const ob = getObjectWorldBounds(obj, store.objectsMap)
+    const touched =
+      obj.type === 'frame'
+        ? frameOutlineHit(ob, hitBox, frameTitleMetrics(store.viewport.scale).offset)
+        : boxesIntersect(hitBox, ob)
+    if (touched) {
       erasedInStroke.add(obj.id)
       toDelete.push(obj.id)
     }
@@ -1482,7 +1665,7 @@ function eraseAtWorldPoint(worldPt: { x: number; y: number }) {
 // Eraser effect: snapshot each object, fade/blur it out as a "ghost", scatter particles, then delete for real
 function eraseWithEffect(ids: string[]) {
   const vp = store.viewport
-  const particleColorFallback = isDarkMode ? '#cbd5e1' : '#64748b'
+  const particleColorFallback = store.isDark ? '#cbd5e1' : '#64748b'
   for (const id of ids) {
     const obj = store.objectsMap.get(id)
     if (!obj) continue
@@ -1636,12 +1819,22 @@ function beginSelectionDragSession() {
   if (isMultiDragSession) return
   isMultiDragSession = true
   store.isInteracting = true
-  store.beginHistoryTransaction(store.selectedIds)
+
+  // Dragging a frame also moves everything inside it (recursively through nested frames)
+  dragExtraStart.clear()
+  const extras = getFrameDescendants(store.selectedIds, store.objects, store.objectsMap)
+  dragExtraIds = extras.map((o) => o.id)
+  for (const o of extras) {
+    if (o.type === 'connector') continue
+    const kn = nodeRefs.get(o.id)
+    dragExtraStart.set(o.id, { x: kn ? kn.x() : o.x, y: kn ? kn.y() : o.y })
+  }
+  store.beginHistoryTransaction(dragMoveIds())
 
   dragInitialConnectors.clear()
   dragFirstRefStart = null
 
-  const selectedSet = new Set(store.selectedIds)
+  const selectedSet = new Set(dragMoveIds())
   dragHasDependentConnectors = store.objects.some(
     (o) =>
       o.type === 'connector' &&
@@ -1650,7 +1843,7 @@ function beginSelectionDragSession() {
         (o.toId !== null && selectedSet.has(o.toId)))
   )
 
-  for (const id of store.selectedIds) {
+  for (const id of dragMoveIds()) {
     const obj = store.objectsMap.get(id)
     if (!obj) continue
     if (obj.type === 'connector') {
@@ -1658,7 +1851,7 @@ function beginSelectionDragSession() {
         startPoint: { ...obj.startPoint },
         endPoint: { ...obj.endPoint }
       })
-    } else if (!dragFirstRefStart) {
+    } else if (!dragFirstRefStart && !dragExtraStart.has(id)) {
       const kn = nodeRefs.get(id)
       dragFirstRefStart = {
         id,
@@ -1700,12 +1893,18 @@ function syncAllSelectedNodesFromKonva(commitFinalPatch: boolean) {
     }
   }
 
+  // Frame contents are not dragged by Konva: move their nodes by the same delta
+  for (const [id, start] of dragExtraStart) {
+    const kn = nodeRefs.get(id)
+    if (kn) kn.position({ x: start.x + deltaX, y: start.y + deltaY })
+  }
+
   // Fast zero-VDOM-overhead path during live drag when no Smart Connector needs reactive anchor math:
   // Konva already moved the canvas nodes directly; we just broadcast live coordinates to remote tabs!
   if (!commitFinalPatch && !dragHasDependentConnectors) {
     const livePayload: BoardObject[] = []
     const now = Date.now()
-    for (const id of store.selectedIds) {
+    for (const id of dragMoveIds()) {
       const targetObj = store.objectsMap.get(id)
       const kn = nodeRefs.get(id)
       if (!targetObj || !kn || targetObj.type === 'connector') continue
@@ -1724,7 +1923,7 @@ function syncAllSelectedNodesFromKonva(commitFinalPatch: boolean) {
 
   const patches: Array<{ id: string; patch: Partial<BoardObject> }> = []
 
-  for (const id of store.selectedIds) {
+  for (const id of dragMoveIds()) {
     const targetObj = store.objectsMap.get(id)
     if (!targetObj) continue
 
@@ -1777,12 +1976,14 @@ function finishSelectionDragSession() {
     dragSyncRafId = null
   }
   syncAllSelectedNodesFromKonva(true)
-  store.commitHistoryTransaction(store.selectedIds, 'Move objects')
+  store.commitHistoryTransaction(dragMoveIds(), 'Move objects')
   isMultiDragSession = false
   store.isInteracting = false
   dragHasDependentConnectors = false
   dragInitialConnectors.clear()
   dragFirstRefStart = null
+  dragExtraIds = []
+  dragExtraStart.clear()
 }
 
 function onObjectDragStart(_e: any, obj: BoardObject) {
@@ -1871,6 +2072,47 @@ function onShapeGroupTransformEnd(e: any, obj: ShapeObject) {
     { recordHistory: false, broadcast: true }
   )
   store.commitHistoryTransaction(store.selectedIds, 'Transform shape')
+  store.isInteracting = false
+}
+
+function onFrameTransform(e: any, obj: FrameObject) {
+  broadcastCurrentStageCursor()
+  const node = e.target
+  const scaleX = node.scaleX()
+  const scaleY = node.scaleY()
+  node.scaleX(1)
+  node.scaleY(1)
+  store.updateObject(
+    obj.id,
+    {
+      x: node.x(),
+      y: node.y(),
+      width: Math.max(80, obj.width * scaleX),
+      height: Math.max(60, obj.height * scaleY),
+      rotation: 0
+    },
+    { recordHistory: false, broadcast: false, liveAction: 'transform' }
+  )
+}
+
+function onFrameTransformEnd(e: any, obj: FrameObject) {
+  const node = e.target
+  const scaleX = node.scaleX()
+  const scaleY = node.scaleY()
+  node.scaleX(1)
+  node.scaleY(1)
+  store.updateObject(
+    obj.id,
+    {
+      x: node.x(),
+      y: node.y(),
+      width: Math.max(80, obj.width * scaleX),
+      height: Math.max(60, obj.height * scaleY),
+      rotation: 0
+    },
+    { recordHistory: false, broadcast: true }
+  )
+  store.commitHistoryTransaction(store.selectedIds, 'Resize frame')
   store.isInteracting = false
 }
 
@@ -2073,7 +2315,7 @@ function openInlineEditor(
   let initialValue = ''
   let textAlign = 'center'
   let fontSizePx = 15 * scale
-  let bg = isDarkMode ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)'
+  let bg = store.isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)'
   let color = '#0f172a'
   let fontWeight = '500'
 
@@ -2111,6 +2353,18 @@ function openInlineEditor(
     fontSizePx = (obj.fontSize || 13) * scale
     bg = obj.fill || '#ffffff'
     color = obj.bodyColor || '#1e293b'
+  } else if (field === 'frame-title' && obj.type === 'frame') {
+    const m = frameTitleMetrics(scale)
+    boxX = vx + obj.x * scale
+    boxY = vy + (obj.y - m.offset) * scale
+    boxW = Math.max(140, Math.min(obj.width * scale, 420))
+    boxH = Math.max(28, m.height * scale)
+    initialValue = obj.title || ''
+    textAlign = 'left'
+    fontSizePx = m.size * scale
+    fontWeight = '600'
+    color = store.isDark ? '#e2e8f0' : '#334155'
+    bg = store.isDark ? 'rgba(15,23,42,0.96)' : 'rgba(255,255,255,0.97)'
   } else if (field === 'text' && obj.type === 'text') {
     boxX = vx + obj.x * scale
     boxY = vy + obj.y * scale
@@ -2119,8 +2373,8 @@ function openInlineEditor(
     initialValue = obj.text || ''
     textAlign = obj.align || 'left'
     fontSizePx = (obj.fontSize || 20) * scale
-    color = obj.fill || (isDarkMode ? '#f8fafc' : '#0f172a')
-    bg = isDarkMode ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)'
+    color = obj.fill || (store.isDark ? '#f8fafc' : '#0f172a')
+    bg = store.isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)'
   }
 
   inlineEditor.value = {
@@ -2177,6 +2431,8 @@ function onInlineEditorInput() {
     store.broadcastLiveEvent('edit-text', [{ ...obj, body: ed.value }])
   } else if (ed.field === 'text' && obj.type === 'text') {
     store.broadcastLiveEvent('edit-text', [{ ...obj, text: ed.value }])
+  } else if (ed.field === 'frame-title' && obj.type === 'frame') {
+    store.broadcastLiveEvent('edit-text', [{ ...obj, title: ed.value }])
   }
 }
 
@@ -2195,7 +2451,7 @@ function onInlineEditorKeydown(e: KeyboardEvent) {
     }
     return
   }
-  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || inlineEditor.value?.field === 'card-title')) {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || inlineEditor.value?.field === 'card-title' || inlineEditor.value?.field === 'frame-title')) {
     e.preventDefault()
     commitInlineEditor(true)
   }
@@ -2228,6 +2484,11 @@ function commitInlineEditor(force = false) {
   } else if (ed.field === 'card-body' && obj.type === 'card') {
     if (ed.value !== obj.body) {
       store.updateObject(obj.id, { body: ed.value } as Partial<CardObject>)
+    }
+  } else if (ed.field === 'frame-title' && obj.type === 'frame') {
+    const title = ed.value.trim() || 'Frame'
+    if (title !== obj.title) {
+      store.updateObject(obj.id, { title } as Partial<FrameObject>)
     }
   } else if (ed.field === 'text' && obj.type === 'text') {
     const trimmed = ed.value.trim()
@@ -2263,13 +2524,20 @@ function exportAsPng(): string | null {
     let maxY = -Infinity
     for (const obj of store.objects) {
       const b = getObjectWorldBounds(obj, store.objectsMap)
+      const topY = obj.type === 'frame' ? b.y - frameTitleMetrics(store.viewport.scale).offset : b.y
       if (b.x < minX) minX = b.x
-      if (b.y < minY) minY = b.y
+      if (topY < minY) minY = topY
       if (b.x + b.width > maxX) maxX = b.x + b.width
       if (b.y + b.height > maxY) maxY = b.y + b.height
     }
-
-    const pad = 48
+    const f = useSimpleWbStore().activeFile
+    if(f.ID>0) {
+      minX=Math.min(0 , minX)
+      minY=Math.min(0 , minY)
+      maxX= Math.max(f.width , maxX)
+      maxY= Math.max(f.height, maxY)
+    }
+    const pad = 10
     const worldX = minX - pad
     const worldY = minY - pad
     const worldW = Math.max(320, maxX - minX + pad * 2)
@@ -2325,6 +2593,11 @@ function handleKeyDown(e: KeyboardEvent) {
   }
 
   const mod = e.metaKey || e.ctrlKey
+  if (mod && e.altKey && e.code === 'KeyF') {
+    e.preventDefault()
+    store.frameSelection()
+    return
+  }
   if (mod && e.key.toLowerCase() === 'z') {
     e.preventDefault()
     if (e.shiftKey) store.redo()
@@ -2373,6 +2646,7 @@ function handleKeyDown(e: KeyboardEvent) {
     else if (k === 'd') store.setTool('diamond')
     else if (k === 'l') store.setTool('line')
     else if (k === 'c') store.setTool('card')
+    else if (k === 'f') store.setTool('frame')
     else if (k === 'k') store.setTool('connector')
     else if (k === 't') store.setTool('text')
     else if (k === 'p') store.setTool('pen')
@@ -2408,6 +2682,9 @@ onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('keyup', handleKeyUp)
   window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true })
+  document.addEventListener('copy', handleCopyEvent)
+  document.addEventListener('cut', handleCutEvent)
+  document.addEventListener('paste', handlePasteEvent)
 })
 
 onBeforeUnmount(() => {
@@ -2415,5 +2692,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeyDown)
   window.removeEventListener('keyup', handleKeyUp)
   window.removeEventListener('pointermove', handleGlobalPointerMove)
+  document.removeEventListener('copy', handleCopyEvent)
+  document.removeEventListener('cut', handleCutEvent)
+  document.removeEventListener('paste', handlePasteEvent)
 })
 </script>

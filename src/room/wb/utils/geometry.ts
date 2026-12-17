@@ -1,4 +1,4 @@
-import type { AnchorSide, BoardObject, ConnectorObject } from '../types/whiteboard'
+import type { AnchorSide, BoardObject, ConnectorObject, FrameObject } from '../types/whiteboard'
 
 export interface BoundingBox {
   x: number
@@ -326,4 +326,129 @@ export function getConnectorPoints(
 
 export function cloneObject<T>(val: T): T {
   return JSON.parse(JSON.stringify(val))
+}
+
+
+// ============================================================================
+// Frames
+// ============================================================================
+
+/** Title label metrics. The title keeps a readable on-screen size when zoomed out. */
+export function frameTitleMetrics(scale: number) {
+  const size = Math.min(64, Math.max(14, 14 / Math.max(0.05, scale)))
+  const height = Math.round(size * 1.5)
+  const gap = Math.round(size * 0.25)
+  return { size, height, gap, offset: height + gap }
+}
+
+function centerOf(b: BoundingBox) {
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+}
+
+/** True when the centre of `obj` lies inside `frame` (a frame never contains itself). */
+export function frameContainsObject(
+  frame: FrameObject,
+  obj: BoardObject,
+  map?: Map<string, BoardObject>
+): boolean {
+  if (obj.id === frame.id) return false
+  // A frame can only sit inside a strictly larger frame (prevents containment cycles)
+  if (obj.type === 'frame' && obj.width * obj.height >= frame.width * frame.height) return false
+  const c = centerOf(getObjectWorldBounds(obj, map))
+  return (
+    c.x >= frame.x && c.x <= frame.x + frame.width && c.y >= frame.y && c.y <= frame.y + frame.height
+  )
+}
+
+/**
+ * Everything that travels with the given root objects when they are moved:
+ * all objects (transitively through nested frames) inside any root frame.
+ * Roots themselves are never returned.
+ */
+export function getFrameDescendants(
+  rootIds: string[],
+  objects: BoardObject[],
+  map?: Map<string, BoardObject>
+): BoardObject[] {
+  const byId = map ?? new Map(objects.map((o) => [o.id, o]))
+  const roots = new Set(rootIds)
+  const found = new Map<string, BoardObject>()
+  const visitedFrames = new Set<string>()
+  const queue: FrameObject[] = []
+
+  for (const id of rootIds) {
+    const o = byId.get(id)
+    if (o && o.type === 'frame') queue.push(o)
+  }
+
+  while (queue.length > 0) {
+    const frame = queue.shift()!
+    if (visitedFrames.has(frame.id)) continue
+    visitedFrames.add(frame.id)
+    for (const o of objects) {
+      if (roots.has(o.id) || found.has(o.id)) continue
+      if (!frameContainsObject(frame, o, byId)) continue
+      found.set(o.id, o)
+      if (o.type === 'frame') queue.push(o)
+    }
+  }
+  return Array.from(found.values())
+}
+
+/**
+ * Render order for the board: frames first (outer frames before the frames nested inside
+ * them, then by zIndex), then every other object by zIndex. Frames therefore always sit
+ * behind normal content.
+ */
+export function layerObjects(sorted: BoardObject[]): BoardObject[] {
+  const frames = sorted.filter((o): o is FrameObject => o.type === 'frame')
+  if (frames.length === 0) return sorted
+  const others = sorted.filter((o) => o.type !== 'frame')
+
+  const depth = new Map<string, number>()
+  for (const f of frames) {
+    let d = 0
+    for (const g of frames) {
+      if (g.id !== f.id && frameContainsObject(g, f)) d++
+    }
+    depth.set(f.id, d)
+  }
+  const orderedFrames = [...frames].sort(
+    (a, b) => (depth.get(a.id)! - depth.get(b.id)!) || ((a.zIndex || 0) - (b.zIndex || 0))
+  )
+  return [...orderedFrames, ...others]
+}
+
+/**
+ * Whether a point-sized eraser box touches the frame's outline or title strip
+ * (the empty interior of a frame is NOT erasable, so you can clean up inside it safely).
+ */
+export function frameOutlineHit(frame: BoundingBox, hit: BoundingBox, titleOffset: number, inset = 2): boolean {
+  const titleStrip = { x: frame.x, y: frame.y - titleOffset, width: frame.width, height: titleOffset }
+  if (boxesIntersect(hit, titleStrip)) return true
+  if (!boxesIntersect(hit, frame)) return false
+  const inner = {
+    x: frame.x + inset,
+    y: frame.y + inset,
+    width: Math.max(0, frame.width - inset * 2),
+    height: Math.max(0, frame.height - inset * 2)
+  }
+  const containedInInner =
+    hit.x >= inner.x &&
+    hit.y >= inner.y &&
+    hit.x + hit.width <= inner.x + inner.width &&
+    hit.y + hit.height <= inner.y + inner.height
+  return !containedInInner
+}
+
+/** Next unused "Frame N" title. */
+export function nextFrameTitle(objects: BoardObject[]): string {
+  let max = 0
+  for (const o of objects) {
+    if (o.type !== 'frame') continue
+    const m = /^Frame (\d+)$/.exec(o.title || '')
+    if (m) max = Math.max(max, parseInt(m[1], 10))
+  }
+  const frames = objects.filter((o) => o.type === 'frame').length
+  return `Frame ${Math.max(max, frames) + 1}`
 }

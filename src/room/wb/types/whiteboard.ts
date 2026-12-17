@@ -7,6 +7,7 @@ export type ToolType =
   | 'triangle'
   | 'line'
   | 'card'
+  | 'frame'
   | 'connector'
   | 'text'
   | 'pen'
@@ -27,6 +28,7 @@ export interface BaseBoardObject {
     | 'triangle'
     | 'line'
     | 'card'
+    | 'frame'
     | 'connector'
     | 'text'
     | 'pen'
@@ -43,6 +45,7 @@ export interface BaseBoardObject {
   zIndex: number
   createdBy: string
   updatedAt: number
+  //brushWidth: number
 }
 
 export type TextAlign = 'left' | 'center' | 'right'
@@ -59,6 +62,17 @@ export interface ShapeObject extends BaseBoardObject {
 export interface LineObject extends BaseBoardObject {
   type: 'line'
   points: number[] // [x1, y1, x2, y2] relative to x, y
+}
+
+/**
+ * Frame: a titled container. It has no stored children - membership is geometric
+ * (an object belongs to a frame when its centre lies inside the frame), so dropping an
+ * object into a frame adds it and dragging the frame moves everything inside.
+ */
+export interface FrameObject extends BaseBoardObject {
+  type: 'frame'
+  title: string
+  cornerRadius?: number
 }
 
 export interface CardObject extends BaseBoardObject {
@@ -85,6 +99,7 @@ export interface FreehandObject extends BaseBoardObject {
   type: 'pen' | 'brush'
   points: number[] // flat array relative to x,y
   tension: number
+
 }
 
 export interface ConnectorObject extends BaseBoardObject {
@@ -104,6 +119,7 @@ export interface ConnectorObject extends BaseBoardObject {
 
 export type BoardObject =
   | ShapeObject
+  | FrameObject
   | LineObject
   | CardObject
   | TextObject
@@ -201,6 +217,22 @@ export type SyncMessage =
       senderId: string
       viewport: ViewportState
     }
+
+/** Serialized into the system clipboard (text/plain) when copying board objects. */
+export interface ClipboardPayload {
+  app: 'miroflow'
+  kind: 'objects'
+  version: 1
+  copiedAt: number
+  objects: BoardObject[]
+}
+
+export interface BoardNotice {
+  id: number
+  title: string
+  description?: string
+  color?: 'success' | 'error' | 'info'
+}
 
 export interface WhiteboardExportPayload {
   version: '1.0'

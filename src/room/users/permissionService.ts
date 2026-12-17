@@ -10,9 +10,10 @@ import panelManager from 'src/room/panelManager/panelManager.ts';
 //import manager from "src/room/whiteboard/manager.ts";
 import signalHelper from "src/room/plugins/signalHelper.ts";
 import diagramFrame from "src/room/diagram/diagramFrame.ts";
-import {tr} from "@nuxt/ui/locale";
+//import {tr} from "@nuxt/ui/locale";
 import {useNoteStore} from "@/room/note/noteStore.ts";
-import simpleWb from "@/room/simpleWb/simpleWb.ts";
+//import simpleWb from "@/room/simpleWb/simpleWb.ts";
+import {wbService} from "@/room/wb/wbService.ts";
 
 const PermissionService = {
   sendPermission() {
@@ -92,7 +93,7 @@ const PermissionService = {
     const us = useUsersStore();
 
     useNoteStore().changPerm(us.perm.notes , perm.notes)
-    simpleWb.changePerm(us.perm.board , perm.board)
+    wbService.changePerm(us.perm.board , perm.board)
     us.me.permission = perm;
     us.perm = perm;
     if (!perm.audio) rtcRoom.disableAudio();

@@ -145,7 +145,7 @@ function avatarColor(id: string) {
 <template>
   <div  class="box">
     <div class="boxHeader">
-      {{t('webLinks')}}
+      {{t('Q & A')}}
       <div class="flex gap-3" >
         <USelect variant="soft" v-model="store.sort" :items="sortItems" size="sm" class="w-27 shrink-0 " />
         <pod-menu :pod="pod" :zone="zone" />

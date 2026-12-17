@@ -7,6 +7,8 @@ import {useLocalStore} from "@/stores/localStore.ts";
 import {vResizeObserver} from '@vueuse/components'
 import wb from "@/room/konvaWb/wb.ts";
 import Toolbar from "@/room/wb/toolbar.vue";
+import {useSimpleWbStore} from "@/room/wb/simpleWbStore.ts";
+import {viewportService} from "@/room/wb/viewportService.ts";
 const wbStore = useWhiteboardStore();
 const t = useLocalStore().get;
 const props = defineProps<{
@@ -21,6 +23,11 @@ function onResizeObserverBox(entries: any) {
   console.log("resize wb box new ", width, height)
   wbStore.stageSize.height = height
   wbStore.stageSize.width = width
+  const store = useSimpleWbStore()
+  if(viewportService.serverViewport.active && store.syncMyViewportWithEditor){
+    viewportService.setServerViewport()
+    return
+  }
   wbStore.fitAllToScreen()
   //wb.gg?.fitToScreen()
  // wbService.onResize()
@@ -58,5 +65,27 @@ aside#whiteboard-minimap {
 }
 aside#property-panel {
   position: absolute;
+}
+
+.dark.darkness #canvas-workspace{
+  background-color: var(--ui-color-neutral-900)!important;
+}
+.dark #canvas-workspace{
+  background-color: var(--ui-color-neutral-800);
+}
+#canvas-workspace{
+  background-color: var(--ui-color-neutral-100);
+}
+.dark #wbToolsBar {
+  background-color: var(--ui-color-neutral-900)!important;
+}
+.dark.darkness #wbToolsBar {
+  background-color: var(--ui-color-neutral-950)!important;
+}
+.dark  #wbPropertyPanel{
+  background-color: var(--ui-color-neutral-900)!important;
+}
+.dark.darkness   #wbPropertyPanel{
+  background-color: var(--ui-color-neutral-950)!important;
 }
 </style>
